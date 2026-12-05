@@ -14,6 +14,7 @@ export * from './stable-ids.ts';
 export * from './editor-view.ts';
 export * from './step-title.ts';
 export * from './load-order.ts';
+export * from './deps.ts';
 export * from './conflicts.ts';
 export * from './translate.ts';
 export * from './factions.ts';

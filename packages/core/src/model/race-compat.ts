@@ -205,22 +205,22 @@ function values(r: Reference): number[] {
 /** A RACE record by id or name; other types, absence and ambiguity give a readable error. */
 export function findRace(ctx: ModContext, spec: string): string {
   const text = spec.trim();
-  if (text === '') throw new EditError({ en: 'Give the race (id or name)', ru: 'Укажите расу (id или имя)', zh: '请指定种族（ID 或名称）' });
+  if (text === '') throw new EditError({ en: 'Give the race (id or name)', ru: 'Укажите расу (id или имя)', zh: '请指定种族（ID 或名称）', es: 'Indica la raza (id o nombre)' });
   const hit = lookupRecord(ctx, text, { preferTypes: [RACE] });
   if (hit.stringId === undefined) {
     const races = hit.candidates.filter((c) => c.type === RACE);
     if (races.length === 1) return races[0]!.stringId;
     if (hit.candidates.length > 1)
       throw new EditError({
-        en: `“${text}” matches several records — give the id`,
+        en: `“${text}” matches several records — give the id`, es: `«${text}» coincide con varios registros: indica el id`,
         ru: `«${text}» подходит к нескольким записям — укажите id`,
         zh: `“${text}” 匹配多条记录 — 请指定 ID`,
       });
-    throw new EditError({ en: `No race “${text}”`, ru: `Нет расы «${text}»`, zh: `没有种族 “${text}”` });
+    throw new EditError({ en: `No race “${text}”`, es: `No existe la raza «${text}»`, ru: `Нет расы «${text}»`, zh: `没有种族 “${text}”` });
   }
   const rec = ctx.get(hit.stringId);
   if (!rec || ctx.typeName(rec.type) !== RACE)
-    throw new EditError({ en: `“${text}” is not a race`, ru: `«${text}» — не раса`, zh: `“${text}” 不是种族` });
+    throw new EditError({ en: `“${text}” is not a race`, es: `«${text}» no es una raza`, ru: `«${text}» — не раса`, zh: `“${text}” 不是种族` });
   return hit.stringId;
 }
 
@@ -236,10 +236,10 @@ export function planRaceCompat(ctx: ModContext, race: string, sample: string, op
     [sample, sampleRec],
   ] as const) {
     if (!rec || ctx.status(sid) === 'deleted' || ctx.typeName(rec.type) !== RACE)
-      throw new EditError({ en: `${sid} is not a race`, ru: `${sid} — не раса`, zh: `${sid} 不是种族` });
+      throw new EditError({ en: `${sid} is not a race`, es: `${sid} no es una raza`, ru: `${sid} — не раса`, zh: `${sid} 不是种族` });
   }
   if (race === sample)
-    throw new EditError({ en: 'The new race and the sample are the same race', ru: 'Новая раса и образец — одна и та же раса', zh: '新种族和样板是同一个种族' });
+    throw new EditError({ en: 'The new race and the sample are the same race', ru: 'Новая раса и образец — одна и та же раса', zh: '新种族和样板是同一个种族', es: 'La raza nueva y la muestra son la misma raza' });
   const contextMods = new Set((options.contextMods ?? []).map((m) => m.toLowerCase()));
   const changes: RaceCompatChange[] = [];
   const info: RaceCompatInfo[] = [];
@@ -399,25 +399,25 @@ export function raceSkeletonWarning(
 
 export function skeletonWarningText(plan: RaceCompatPlan, raceSkeleton: string, sampleSkeleton: string): UiText {
   return {
-    en: `“${plan.raceName}” uses the skeleton ${raceSkeleton}, “${plan.sampleName}” uses ${sampleSkeleton}: the sample’s animations may not fit the new race.`,
+    en: `“${plan.raceName}” uses the skeleton ${raceSkeleton}, “${plan.sampleName}” uses ${sampleSkeleton}: the sample’s animations may not fit the new race.`, es: `«${plan.raceName}» usa el esqueleto ${raceSkeleton}, «${plan.sampleName}» usa ${sampleSkeleton}: puede que las animaciones de la muestra no encajen en la raza nueva.`,
     ru: `У «${plan.raceName}» скелет ${raceSkeleton}, у «${plan.sampleName}» — ${sampleSkeleton}: анимации образца могут не подойти новой расе.`,
     zh: `“${plan.raceName}” 使用骨架 ${raceSkeleton}，“${plan.sampleName}” 使用 ${sampleSkeleton}：样板的动画可能不适合新种族。`,
   };
 }
 
 const GROUP_TEXT: Record<RaceCompatGroup, UiText> = {
-  armour: { en: 'Armour and clothing', ru: 'Броня и одежда', zh: '护甲和服装' },
-  weapons: { en: 'Weapons (race damage)', ru: 'Оружие (урон по расе)', zh: '武器（种族伤害）' },
-  items: { en: 'Backpacks and other items', ru: 'Рюкзаки и другие предметы', zh: '背包和其他物品' },
-  dialogue: { en: 'Dialogue race conditions', ru: 'Условия расы в диалогах', zh: '对话种族条件' },
-  raceGroups: { en: 'Race groups (character editor)', ru: 'Группы рас (редактор персонажа)', zh: '种族组（角色编辑器）' },
-  starts: { en: 'Start scenarios', ru: 'Стартовые сценарии', zh: '开局场景' },
-  animations: { en: 'Animation files of the race', ru: 'Файлы анимаций расы', zh: '种族的动画文件' },
-  factions: { en: 'Faction population', ru: 'Население фракций', zh: '派系人口' },
-  looks: { en: 'Hairs, hair colours and heads', ru: 'Причёски, цвета волос и головы', zh: '发型、发色和头部' },
-  body: { en: 'Body: combat anatomy, limbs, AI goals', ru: 'Тело: боевая анатомия, конечности, цели ИИ', zh: '身体：战斗解剖、肢体、AI 目标' },
-  flags: { en: 'Inventory slots and part maps', ru: 'Слоты одежды и карты частей тела', zh: '服装栏位和身体部位贴图' },
-  other: { en: 'Other references', ru: 'Другие ссылки', zh: '其他引用' },
+  armour: { en: 'Armour and clothing', ru: 'Броня и одежда', zh: '护甲和服装', es: 'Armadura y ropa' },
+  weapons: { en: 'Weapons (race damage)', ru: 'Оружие (урон по расе)', zh: '武器（种族伤害）', es: 'Armas (daño por raza)' },
+  items: { en: 'Backpacks and other items', ru: 'Рюкзаки и другие предметы', zh: '背包和其他物品', es: 'Mochilas y otros objetos' },
+  dialogue: { en: 'Dialogue race conditions', ru: 'Условия расы в диалогах', zh: '对话种族条件', es: 'Condiciones de raza en los diálogos' },
+  raceGroups: { en: 'Race groups (character editor)', ru: 'Группы рас (редактор персонажа)', zh: '种族组（角色编辑器）', es: 'Grupos de razas (editor de personajes)' },
+  starts: { en: 'Start scenarios', ru: 'Стартовые сценарии', zh: '开局场景', es: 'Escenarios de inicio' },
+  animations: { en: 'Animation files of the race', ru: 'Файлы анимаций расы', zh: '种族的动画文件', es: 'Archivos de animación de la raza' },
+  factions: { en: 'Faction population', ru: 'Население фракций', zh: '派系人口', es: 'Población de las facciones' },
+  looks: { en: 'Hairs, hair colours and heads', ru: 'Причёски, цвета волос и головы', zh: '发型、发色和头部', es: 'Peinados, colores de pelo y cabezas' },
+  body: { en: 'Body: combat anatomy, limbs, AI goals', ru: 'Тело: боевая анатомия, конечности, цели ИИ', zh: '身体：战斗解剖、肢体、AI 目标', es: 'Cuerpo: anatomía de combate, extremidades, objetivos de IA' },
+  flags: { en: 'Inventory slots and part maps', ru: 'Слоты одежды и карты частей тела', zh: '服装栏位和身体部位贴图', es: 'Ranuras de inventario y mapas de partes' },
+  other: { en: 'Other references', ru: 'Другие ссылки', zh: '其他引用', es: 'Otras referencias' },
 };
 
 export function raceCompatGroupText(group: RaceCompatGroup, lang = 'en'): string {
@@ -488,16 +488,16 @@ export function newRaceLabel(name: string, sampleName: string, compatCount?: num
  */
 export function newRaceNameProblem(ctx: ModContext, sample: string, name: string): UiText | undefined {
   const want = name.trim().toLowerCase();
-  if (want === '') return { en: 'Enter a name for the new race', ru: 'Введите имя новой расы', zh: '请输入新种族的名称' };
+  if (want === '') return { en: 'Enter a name for the new race', ru: 'Введите имя новой расы', zh: '请输入新种族的名称', es: 'Introduce un nombre para la raza nueva' };
   const sampleRec = ctx.get(sample);
   if (sampleRec && decodeText(sampleRec.name).trim().toLowerCase() === want)
-    return { en: 'The name is the same as the sample race', ru: 'Имя совпадает с расой-образцом', zh: '名称与样板种族相同' };
+    return { en: 'The name is the same as the sample race', ru: 'Имя совпадает с расой-образцом', zh: '名称与样板种族相同', es: 'El nombre es igual que el de la raza de muestra' };
   const raceType = ctx.typeId(RACE);
   for (const sid of ctx.allStringIds()) {
     const h = ctx.headline(sid);
     if (!h || h.type !== raceType || ctx.status(sid) === 'deleted') continue;
     if (decodeText(h.name).trim().toLowerCase() === want)
-      return { en: `Another race already has this name (${sid})`, ru: `Это имя уже есть у другой расы (${sid})`, zh: `已有其他种族使用此名称（${sid}）` };
+      return { en: `Another race already has this name (${sid})`, es: `Otra raza ya tiene este nombre (${sid})`, ru: `Это имя уже есть у другой расы (${sid})`, zh: `已有其他种族使用此名称（${sid}）` };
   }
   return undefined;
 }
@@ -510,7 +510,7 @@ export function newRaceNameProblem(ctx: ModContext, sample: string, name: string
 export function createRaceFrom(ctx: ModContext, sample: string, name: string, options: { stringId?: string } = {}): string {
   const rec = ctx.get(sample);
   if (!rec || ctx.status(sample) === 'deleted' || ctx.typeName(rec.type) !== RACE)
-    throw new EditError({ en: `${sample} is not a race`, ru: `${sample} — не раса`, zh: `${sample} 不是种族` });
+    throw new EditError({ en: `${sample} is not a race`, es: `${sample} no es una raza`, ru: `${sample} — не раса`, zh: `${sample} 不是种族` });
   const problem = newRaceNameProblem(ctx, sample, name);
   if (problem) throw new EditError(problem);
   const clean = name.trim();

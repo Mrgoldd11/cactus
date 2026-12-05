@@ -29,14 +29,14 @@ export function newRecordLabel(name: string, sample: string): string {
  */
 export function createRecordIn(ctx: ModContext, options: NewRecordOptions): string {
   const name = options.name.trim();
-  if (name === '') throw new EditError({ en: 'Enter a name for the new record', ru: 'Введите имя новой записи', zh: '请输入新记录的名称' });
+  if (name === '') throw new EditError({ en: 'Enter a name for the new record', ru: 'Введите имя новой записи', zh: '请输入新记录的名称', es: 'Introduce un nombre para el registro nuevo' });
   const { sample } = options;
   if (sample !== undefined) {
     const rec = ctx.get(sample);
-    if (!rec || ctx.status(sample) === 'deleted') throw new EditError({ en: `Sample ${sample} not found`, ru: `Образец ${sample} не найден`, zh: `未找到样本 ${sample}` });
+    if (!rec || ctx.status(sample) === 'deleted') throw new EditError({ en: `Sample ${sample} not found`, es: `No se encontró la muestra ${sample}`, ru: `Образец ${sample} не найден`, zh: `未找到样本 ${sample}` });
     if (rec.type !== options.type) {
       const want = ctx.typeName(options.type);
-      throw new EditError({ en: `Sample ${sample} is not ${want}`, ru: `Образец ${sample} — не ${want}`, zh: `样本 ${sample} 不是 ${want}` });
+      throw new EditError({ en: `Sample ${sample} is not ${want}`, es: `La muestra ${sample} no es ${want}`, ru: `Образец ${sample} — не ${want}`, zh: `样本 ${sample} 不是 ${want}` });
     }
   }
   const id = options.stringId !== undefined ? { stringId: options.stringId } : {};

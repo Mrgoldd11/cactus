@@ -31,8 +31,8 @@ export type ActionCategory = (typeof OWNED_ACTION_CATEGORIES)[number];
 const LINE = 'DIALOGUE_LINE';
 const ACTION = 'DIALOG_ACTION';
 const PARENT_TYPES: ReadonlySet<string> = new Set(['DIALOGUE', LINE]);
-const DIALOGUE_OR_LINE: UiText = { en: 'dialogue or line', ru: 'диалог или реплика', zh: '对话或台词' };
-const A_LINE: UiText = { en: 'line', ru: 'реплика', zh: '台词' };
+const DIALOGUE_OR_LINE: UiText = { en: 'dialogue or line', ru: 'диалог или реплика', zh: '对话或台词', es: 'diálogo o línea' };
+const A_LINE: UiText = { en: 'line', ru: 'реплика', zh: '台词', es: 'línea' };
 
 function typeOf(ctx: ModContext, sid: string): string | undefined {
   const r = ctx.get(sid);
@@ -41,8 +41,8 @@ function typeOf(ctx: ModContext, sid: string): string | undefined {
 
 function need(ctx: ModContext, sid: string, types: ReadonlySet<string>, what: UiText): GameRecord {
   const r = ctx.get(sid);
-  if (!r) throw new EditError({ en: `No record ${sid}`, ru: `Нет записи ${sid}`, zh: `没有记录 ${sid}` });
-  if (!types.has(itemTypeName(r.type))) throw new EditError({ en: `${sid} is not a ${what.en}`, ru: `${sid} — не ${uiText(what, 'ru')}`, zh: `${sid} 不是${uiText(what, 'zh')}` });
+  if (!r) throw new EditError({ en: `No record ${sid}`, es: `No existe el registro ${sid}`, ru: `Нет записи ${sid}`, zh: `没有记录 ${sid}` });
+  if (!types.has(itemTypeName(r.type))) throw new EditError({ en: `${sid} is not a ${what.en}`, es: `${sid} no es ${uiText(what, 'es')}`, ru: `${sid} — не ${uiText(what, 'ru')}`, zh: `${sid} 不是${uiText(what, 'zh')}` });
   return r;
 }
 
@@ -97,10 +97,10 @@ export function isLinked(ctx: ModContext, parent: string, child: string): boolea
 /** Why the link cannot be made (or undefined if it can). */
 export function linkProblem(ctx: ModContext, parent: string, child: string): UiText | undefined {
   const pt = typeOf(ctx, parent);
-  if (pt === undefined || !PARENT_TYPES.has(pt)) return { en: 'only a dialogue or a line can lead on', ru: 'вести дальше может только диалог или реплика', zh: '只有对话或台词可以继续连接' };
-  if (typeOf(ctx, child) !== LINE) return { en: 'a link can only lead to a line', ru: 'вести можно только на реплику', zh: '只能连接到台词' };
-  if (parent === child) return { en: 'a line cannot lead to itself', ru: 'реплика не может вести сама на себя', zh: '台词不能连接到自身' };
-  if (isLinked(ctx, parent, child)) return { en: 'this link already exists', ru: 'эта связь уже есть', zh: '该连接已存在' };
+  if (pt === undefined || !PARENT_TYPES.has(pt)) return { en: 'only a dialogue or a line can lead on', ru: 'вести дальше может только диалог или реплика', zh: '只有对话或台词可以继续连接', es: 'solo un diálogo o una línea pueden continuar' };
+  if (typeOf(ctx, child) !== LINE) return { en: 'a link can only lead to a line', ru: 'вести можно только на реплику', zh: '只能连接到台词', es: 'un enlace solo puede llevar a una línea' };
+  if (parent === child) return { en: 'a line cannot lead to itself', ru: 'реплика не может вести сама на себя', zh: '台词不能连接到自身', es: 'una línea no puede llevar a sí misma' };
+  if (isLinked(ctx, parent, child)) return { en: 'this link already exists', ru: 'эта связь уже есть', zh: '该连接已存在', es: 'este enlace ya existe' };
   return undefined;
 }
 
@@ -113,7 +113,7 @@ export function linkLine(ctx: ModContext, parent: string, child: string): void {
 
 /** Remove the link (the line itself stays). */
 export function unlinkLine(ctx: ModContext, parent: string, child: string): void {
-  if (!isLinked(ctx, parent, child)) throw new EditError({ en: 'there is no such link', ru: 'такой связи нет', zh: '没有这个连接' });
+  if (!isLinked(ctx, parent, child)) throw new EditError({ en: 'there is no such link', ru: 'такой связи нет', zh: '没有这个连接', es: 'no existe ese enlace' });
   ctx.removeReference(parent, 'lines', child);
 }
 
@@ -156,7 +156,7 @@ export function orderCopies(ctx: ModContext, parent: string, order: readonly str
 export function setLineOrder(ctx: ModContext, parent: string, order: readonly string[]): Map<string, string> {
   const list = ctx.get(parent)?.refs.get('lines') ?? [];
   const byTarget = new Map(list.map((r) => [r.target, r]));
-  if (order.length !== list.length || new Set(order).size !== byTarget.size || order.some((t) => !byTarget.has(t))) throw new EditError({ en: 'the new order must contain the same lines', ru: 'новый порядок должен содержать те же реплики', zh: '新顺序必须包含相同的台词' });
+  if (order.length !== list.length || new Set(order).size !== byTarget.size || order.some((t) => !byTarget.has(t))) throw new EditError({ en: 'the new order must contain the same lines', ru: 'новый порядок должен содержать те же реплики', zh: '新顺序必须包含相同的台词', es: 'el nuevo orden debe contener las mismas líneas' });
   const copies = new Set(orderCopies(ctx, parent, order));
   const replaced = new Map<string, string>();
   ctx.transaction('порядок реплик', () => {
@@ -194,7 +194,7 @@ export function moveCopies(ctx: ModContext, parent: string, child: string, dir: 
 /** Move the line one place up (-1) or down (1). Returns the copy replacements. */
 export function moveLine(ctx: ModContext, parent: string, child: string, dir: -1 | 1): Map<string, string> {
   const order = swapped(ctx, parent, child, dir);
-  if (!order) throw new EditError({ en: 'cannot move any further', ru: 'дальше двигать некуда', zh: '无法再移动' });
+  if (!order) throw new EditError({ en: 'cannot move any further', ru: 'дальше двигать некуда', zh: '无法再移动', es: 'no se puede mover más' });
   return setLineOrder(ctx, parent, order);
 }
 
@@ -264,7 +264,7 @@ export function deleteLine(ctx: ModContext, sid: string): void {
  * `parent → new → child`). One undo. Returns the id of the new line.
  */
 export function insertLineBetween(ctx: ModContext, parent: string, child: string, line: NewLine): string {
-  if (!isLinked(ctx, parent, child)) throw new EditError({ en: 'there is no such link', ru: 'такой связи нет', zh: '没有这个连接' });
+  if (!isLinked(ctx, parent, child)) throw new EditError({ en: 'there is no such link', ru: 'такой связи нет', zh: '没有这个连接', es: 'no existe ese enlace' });
   return ctx.transaction('вставить реплику', () => {
     const sid = addLine(ctx, parent, line);
     linkLine(ctx, sid, child);
@@ -409,7 +409,7 @@ function ownAction(ctx: ModContext, owner: string, cat: ActionCategory, action: 
   const others = ctx.referencesTo(action).some((e) => e.source !== owner);
   if (!others) return action;
   const ref = ctx.get(owner)?.refs.get(cat)?.find((r) => r.target === action);
-  if (!ref) throw new EditError({ en: `${owner} has no ${action} in ${cat}`, ru: `у ${owner} нет ${action} в ${cat}`, zh: `${owner} 的 ${cat} 中没有 ${action}` });
+  if (!ref) throw new EditError({ en: `${owner} has no ${action} in ${cat}`, es: `${owner} no tiene ${action} en ${cat}`, ru: `у ${owner} нет ${action} в ${cat}`, zh: `${owner} 的 ${cat} 中没有 ${action}` });
   const copy = ctx.allocateStringId();
   ctx.duplicateRecord(action, { stringId: copy, name: `${ACTION}${numberOf(copy)}` });
   const list = ctx.get(owner)!.refs.get(cat)!.map((r) => (r.target === action ? { ...r, target: copy } : { ...r }));
@@ -419,7 +419,7 @@ function ownAction(ctx: ModContext, owner: string, cat: ActionCategory, action: 
 
 function refOf(ctx: ModContext, owner: string, cat: ActionCategory, action: string): Reference {
   const ref = ctx.get(owner)?.refs.get(cat)?.find((r) => r.target === action);
-  if (!ref) throw new EditError({ en: `${owner} has no ${action} in ${cat}`, ru: `у ${owner} нет ${action} в ${cat}`, zh: `${owner} 的 ${cat} 中没有 ${action}` });
+  if (!ref) throw new EditError({ en: `${owner} has no ${action} in ${cat}`, es: `${owner} no tiene ${action} en ${cat}`, ru: `у ${owner} нет ${action} в ${cat}`, zh: `${owner} 的 ${cat} 中没有 ${action}` });
   return ref;
 }
 
@@ -480,12 +480,12 @@ export function addLineRef(ctx: ModContext, owner: string, category: string, tar
   const ownerType = ctx.typeName(o.type);
   const def = ctx.schema?.types.get(ownerType)?.fields.get(category);
   if (!def || def.kind !== 'reference' || category === 'lines' || (OWNED_ACTION_CATEGORIES as readonly string[]).includes(category))
-    throw new EditError({ en: `${ownerType} has no reference condition or effect «${category}»`, ru: `у ${ownerType} нет ссылочного условия или эффекта «${category}»`, zh: `${ownerType} 没有引用条件或效果「${category}」` });
+    throw new EditError({ en: `${ownerType} has no reference condition or effect «${category}»`, es: `${ownerType} no tiene condición o efecto de referencia «${category}»`, ru: `у ${ownerType} нет ссылочного условия или эффекта «${category}»`, zh: `${ownerType} 没有引用条件或效果「${category}」` });
   const t = ctx.get(target);
-  if (!t) throw new EditError({ en: `No record ${target}`, ru: `Нет записи ${target}`, zh: `没有记录 ${target}` });
+  if (!t) throw new EditError({ en: `No record ${target}`, es: `No existe el registro ${target}`, ru: `Нет записи ${target}`, zh: `没有记录 ${target}` });
   const tt = ctx.typeName(t.type);
   if (def.targetType !== undefined && tt !== def.targetType)
-    throw new EditError({ en: `«${category}» needs ${def.targetType}, not ${tt}`, ru: `«${category}» ждёт ${def.targetType}, а не ${tt}`, zh: `「${category}」需要 ${def.targetType}，而不是 ${tt}` });
+    throw new EditError({ en: `«${category}» needs ${def.targetType}, not ${tt}`, es: `«${category}» necesita ${def.targetType}, no ${tt}`, ru: `«${category}» ждёт ${def.targetType}, а не ${tt}`, zh: `「${category}」需要 ${def.targetType}，而不是 ${tt}` });
   const effect = LINE_REF_HELP[category]?.kind === 'effect';
   ctx.transaction(effect ? 'новое действие' : 'новое условие', () => {
     ctx.addReference(owner, category, target, values ?? ctx.refDefaults(owner, category));
@@ -522,7 +522,7 @@ export function removePhrase(ctx: ModContext, owner: string, source: PhraseSourc
 export function setLineRefValue(ctx: ModContext, owner: string, category: string, target: string, value: number): void {
   const o = need(ctx, owner, OWNER_TYPES, DIALOGUE_OR_LINE);
   const ref = o.refs.get(category)?.find((r) => r.target === target);
-  if (!ref) throw new EditError({ en: `${owner} has no ${category} → ${target}`, ru: `у ${owner} нет ${category} → ${target}`, zh: `${owner} 没有 ${category} → ${target}` });
+  if (!ref) throw new EditError({ en: `${owner} has no ${category} → ${target}`, es: `${owner} no tiene ${category} → ${target}`, ru: `у ${owner} нет ${category} → ${target}`, zh: `${owner} 没有 ${category} → ${target}` });
   const effect = LINE_REF_HELP[category]?.kind === 'effect';
   ctx.transaction(effect ? 'действие' : 'условие', () => {
     ctx.addReference(owner, category, target, [value, ref.v1, ref.v2]);
@@ -559,7 +559,7 @@ export function dialogEnumUsage(ctx: ModContext): DialogEnumUsage {
  */
 export function revertLine(ctx: ModContext, sid: string): void {
   const st = ctx.status(sid);
-  if (st === 'new' || st === undefined) throw new EditError({ en: 'this line is not in the game — nothing to revert to', ru: 'этой реплики нет в игре — возвращать не к чему', zh: '游戏中没有这条台词——无可恢复' });
+  if (st === 'new' || st === undefined) throw new EditError({ en: 'this line is not in the game — nothing to revert to', ru: 'этой реплики нет в игре — возвращать не к чему', zh: '游戏中没有这条台词——无可恢复', es: 'esta línea no está en el juego: no hay nada a lo que revertir' });
   if (st === 'base') return;
   const mine = OWNED_ACTION_CATEGORIES.flatMap((c) => (ctx.get(sid)?.refs.get(c) ?? []).map((r) => r.target));
   ctx.transaction('как в игре', () => {

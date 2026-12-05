@@ -50,7 +50,7 @@ export function placeMod(names: readonly string[], name: string, place: ModPlace
   else {
     const ref = 'after' in place ? place.after : place.before;
     const j = modIndex(rest, ref);
-    if (j < 0) throw new UiTextError({ en: `The mod is not in the load order: ${ref}`, ru: `Мода нет в порядке загрузки: ${ref}`, zh: `Mod 不在加载顺序中：${ref}` });
+    if (j < 0) throw new UiTextError({ en: `The mod is not in the load order: ${ref}`, es: `El mod no está en el orden de carga: ${ref}`, ru: `Мода нет в порядке загрузки: ${ref}`, zh: `Mod 不在加载顺序中：${ref}` });
     at = 'after' in place ? j + 1 : j;
   }
   return [...rest.slice(0, at), entry, ...rest.slice(at)];
@@ -77,7 +77,7 @@ export type ModsCfgChange =
 export function applyModsCfgChange(names: readonly string[], change: ModsCfgChange): string[] {
   switch (change.op) {
     case 'move':
-      if (modIndex(names, change.name) < 0) throw new UiTextError({ en: `The mod is not in the load order: ${change.name} (enable it first)`, ru: `Мода нет в порядке загрузки: ${change.name} (сначала включите его)`, zh: `Mod 不在加载顺序中：${change.name}（请先启用）` });
+      if (modIndex(names, change.name) < 0) throw new UiTextError({ en: `The mod is not in the load order: ${change.name} (enable it first)`, es: `El mod no está en el orden de carga: ${change.name} (actívalo primero)`, ru: `Мода нет в порядке загрузки: ${change.name} (сначала включите его)`, zh: `Mod 不在加载顺序中：${change.name}（请先启用）` });
       return placeMod(names, change.name, change.place);
     case 'enable':
       return modIndex(names, change.name) >= 0 && change.place === undefined ? [...names] : placeMod(names, change.name, change.place ?? { bottom: true });
@@ -95,6 +95,7 @@ interface OrderWords {
 
 const ORDER_WORDS: Record<string, OrderWords> = {
   en: { on: (p) => `enabled, place ${p}`, moved: (a, b) => `place ${a} → ${b}`, off: 'disabled' },
+  es: { on: (p) => `activado, posición ${p}`, moved: (a, b) => `posición ${a} → ${b}`, off: 'desactivado' },
   ru: { on: (p) => `включён, место ${p}`, moved: (a, b) => `место ${a} → ${b}`, off: 'выключен' },
   zh: { on: (p) => `已启用，位置 ${p}`, moved: (a, b) => `位置 ${a} → ${b}`, off: '已禁用' },
 };

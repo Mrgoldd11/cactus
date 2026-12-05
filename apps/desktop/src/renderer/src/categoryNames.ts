@@ -180,7 +180,94 @@ const zh: Readonly<Record<string, string>> = {
   'Ambient Sounds': '环境音',
 };
 
-const CATEGORY_NAMES: Partial<Record<Lang, Readonly<Record<string, string>>>> = { ru, zh };
+const es: Readonly<Record<string, string>> = {
+  Buildings: 'Edificios',
+  Walls: 'Muros',
+  Furniture: 'Muebles',
+  Exterior: 'Exterior',
+  Nodes: 'Nodos',
+  Doors: 'Puertas',
+  Parts: 'Partes',
+  Materials: 'Materiales',
+  Functionality: 'Funciones',
+  'Farm Data': 'Datos de granja',
+  Lights: 'Luces',
+  Plants: 'Plantas',
+
+  Items: 'Objetos',
+  Weapons: 'Armas',
+  Models: 'Modelos',
+  Manufacturer: 'Fabricantes',
+  'Ranged Weapons': 'Armas a distancia',
+  Crossbows: 'Ballestas',
+  Armour: 'Armaduras',
+  Bags: 'Bolsas',
+  'Placeable Groups': 'Grupos colocables',
+  'Nest Items': 'Objetos de nido',
+  'Physics Attachment': 'Fijaciones físicas',
+  Maps: 'Mapas',
+  Books: 'Libros',
+  'Limb replacement': 'Reemplazo de extremidades',
+
+  'Dialogue Package': 'Paquetes de diálogo',
+  Dialogue: 'Diálogos',
+  'Diplomatic Assaults': 'Asaltos diplomáticos',
+  'Word Swaps': 'Cambios de palabras',
+  'World States': 'Estados del mundo',
+  _lines: 'Líneas',
+
+  Races: 'Razas',
+  Groups: 'Grupos',
+
+  Characters: 'Personajes',
+  Stats: 'Estadísticas',
+  Personality: 'Personalidad',
+  Hair: 'Pelo',
+  Head: 'Cabezas',
+  Animals: 'Animales',
+
+  Animation: 'Animación',
+  'Animation Events': 'Eventos de animación',
+  'Animal Animations': 'Animaciones de animales',
+  'Combat Techniques': 'Técnicas de combate',
+  'Animation Files': 'Archivos de animación',
+
+  Faction: 'Facciones',
+  Squads: 'Escuadrones',
+  'Special Squads': 'Escuadrones especiales',
+  'Faction Templates': 'Plantillas de facción',
+  'Buildings swaps': 'Cambios de edificios',
+  'Trade Culture': 'Cultura comercial',
+
+  Towns: 'Ciudades',
+  'Locational Damage': 'Daño por zona',
+
+  Biomes: 'Biomas',
+  'Foliage Layers': 'Capas de vegetación',
+  Meshes: 'Mallas',
+  Grass: 'Hierba',
+  'Map Features': 'Elementos del mapa',
+  Birds: 'Aves',
+  Weather: 'Clima',
+  'Spawn Area': 'Zonas de aparición',
+  Resources: 'Recursos',
+  Seasons: 'Estaciones',
+
+  'AI Packages': 'Paquetes de IA',
+  Goals: 'Objetivos',
+  'War Campaigns': 'Campañas de guerra',
+
+  'Vendor Lists': 'Listas de vendedores',
+  'Colour Scheme': 'Esquemas de color',
+  Research: 'Investigación',
+  'Game Starts': 'Inicios de partida',
+
+  Effects: 'Efectos',
+  'Effect volumes': 'Volúmenes de efecto',
+  'Ambient Sounds': 'Sonidos ambientales',
+};
+
+const CATEGORY_NAMES: Partial<Record<Lang, Readonly<Record<string, string>>>> = { ru, zh, es };
 
 /** Node label in the interface language, English when there is no entry. */
 export function categoryName(label: string, lang: Lang): string {
@@ -254,11 +341,43 @@ const newRu: Readonly<Record<string, string>> = {
   Effects: 'Новый эффект',
 };
 
+const newEs: Readonly<Record<string, string>> = {
+  Buildings: 'Nuevo edificio',
+  Walls: 'Nuevo muro',
+  Furniture: 'Nuevo mueble',
+  Doors: 'Nueva puerta',
+  Lights: 'Nueva luz',
+  Plants: 'Nueva planta',
+  Items: 'Nuevo objeto',
+  Weapons: 'Nueva arma',
+  'Ranged Weapons': 'Nueva arma a distancia',
+  Crossbows: 'Nueva ballesta',
+  Armour: 'Nueva armadura',
+  Bags: 'Nueva bolsa',
+  Maps: 'Nuevo mapa',
+  Books: 'Nuevo libro',
+  'Dialogue Package': 'Nuevo paquete de diálogo',
+  Dialogue: 'Nuevo diálogo',
+  Races: 'Nueva raza',
+  Characters: 'Nuevo personaje',
+  Animals: 'Nuevo animal',
+  Faction: 'Nueva facción',
+  Squads: 'Nuevo escuadrón',
+  Towns: 'Nueva ciudad',
+  Biomes: 'Nuevo bioma',
+  'AI Packages': 'Nuevo paquete de IA',
+  'Vendor Lists': 'Nueva lista de vendedores',
+  Research: 'Nueva investigación',
+  'Game Starts': 'Nuevo inicio de partida',
+  Effects: 'Nuevo efecto',
+};
+
 const NEW_TITLES: Partial<Record<Lang, Readonly<Record<string, string>>>> = {
   en: newEn,
   ru: newRu,
   // «新建» + the category name reads naturally in Chinese.
   zh: Object.fromEntries(Object.keys(newEn).flatMap((k) => (zh[k] !== undefined ? [[k, `新建${zh[k]}`]] : []))),
+  es: newEs,
 };
 
 /** «+ New» window title for a category node; undefined — use the generic title. */

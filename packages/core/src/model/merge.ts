@@ -176,7 +176,34 @@ const MERGE_ZH: MergeWords = {
   dangling: (l) => `! 指向不存在记录的引用：${l}（请一并合并它们或修正引用）`,
 };
 
-const MERGE_WORDS: Record<string, MergeWords> = { en: MERGE_EN, ru: MERGE_RU, zh: MERGE_ZH };
+const MERGE_ES: MergeWords = {
+  levelNote: 'Los datos de nivel (zonas, leveldata.level, interiors.level) no se fusionan: el editor todavía no sabe escribirlos. Los archivos no se tocan; muévelos a mano o fusiónalos en FCS.',
+  order: 'orden',
+  missingDeps: (l) => `El origen depende de mods que no están entre las dependencias de tu mod: ${l}. Los registros que solo cambian sus datos no se pueden aceptar.`,
+  blockedNoLayer: 'el registro solo cambia datos de un mod que no está entre tus capas (la dependencia del origen no está conectada)',
+  skipNotListed: 'no está en la lista de cambios (ya fusionado, igual que el tuyo o rechazado)',
+  skipRejected: 'rechazado: primero devuélvelo a la lista',
+  planHead: (s, n, ch, del, conf) => `fusión de «${s}»: nuevos ${n}, modificados ${ch}, eliminados ${del}, conflictos ${conf}`,
+  rejected: (n) => `, rechazados (ocultos) ${n}`,
+  already: (n) => `, ya fusionados ${n}`,
+  identical: (n) => `, idénticos ${n}`,
+  blocked: (n) => `, no se pueden aceptar ${n}`,
+  more: (n) => `… ${n} más`,
+  conflict: (w) => `CONFLICTO (${w})`,
+  rejectedFlag: 'rechazado',
+  blockedFlag: (w) => `no se puede: ${w}`,
+  yoursDiffer: (a) => `   (el tuyo es distinto: origen → ${a})`,
+  none: 'ninguno',
+  levelData: (n, d) => `datos de nivel: ${n} archivos en ${d}`,
+  nothing: 'no se aceptó nada',
+  merged: (n, c, ch, d) => `fusionados ${n}: nuevos ${c}, modificados ${ch}, eliminados ${d}`,
+  conflicts: (s, m) => `; conflictos: del origen ${s}, conservados los tuyos ${m}`,
+  byRefs: (n) => `registros añadidos por referencias: ${n}`,
+  skipped: (s, w) => `omitido ${s}: ${w}`,
+  dangling: (l) => `! referencias a registros que no existen en ningún sitio: ${l} (fusiónalos también o corrige las referencias)`,
+};
+
+const MERGE_WORDS: Record<string, MergeWords> = { en: MERGE_EN, ru: MERGE_RU, zh: MERGE_ZH, es: MERGE_ES };
 const mergeWords = (lang: string | undefined): MergeWords => MERGE_WORDS[lang ?? 'en'] ?? MERGE_EN;
 
 /** Why level data is not merged (English; `mergeLevelDataNote` for other languages). */
@@ -239,17 +266,17 @@ export function parseMergeStore(text: string): MergeStore {
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new MergeError({ en: 'The merge file (.kedit-merge.json) is damaged: it does not read as JSON. Fix or delete it — then the rejected records show again.', ru: 'Файл слияния (.kedit-merge.json) повреждён: не читается как JSON. Исправьте или удалите его — тогда отклонённые записи покажутся снова.', zh: '合并文件（.kedit-merge.json）已损坏：无法作为 JSON 读取。请修复或删除它——之后被拒绝的记录会重新显示。' });
+    throw new MergeError({ en: 'The merge file (.kedit-merge.json) is damaged: it does not read as JSON. Fix or delete it — then the rejected records show again.', es: 'El archivo de fusión (.kedit-merge.json) está dañado: no se lee como JSON. Corrígelo o bórralo; entonces los registros rechazados volverán a aparecer.', ru: 'Файл слияния (.kedit-merge.json) повреждён: не читается как JSON. Исправьте или удалите его — тогда отклонённые записи покажутся снова.', zh: '合并文件（.kedit-merge.json）已损坏：无法作为 JSON 读取。请修复或删除它——之后被拒绝的记录会重新显示。' });
   }
   const o = (typeof raw === 'object' ? raw : null) as { version?: unknown; sources?: unknown; log?: unknown } | null;
   if (o === null || o.version !== 1 || typeof o.sources !== 'object' || o.sources === null) {
-    throw new MergeError({ en: 'The merge file (.kedit-merge.json) has another format or is damaged.', ru: 'Файл слияния (.kedit-merge.json) другого формата или повреждён.', zh: '合并文件（.kedit-merge.json）格式不同或已损坏。' });
+    throw new MergeError({ en: 'The merge file (.kedit-merge.json) has another format or is damaged.', es: 'El archivo de fusión (.kedit-merge.json) tiene otro formato o está dañado.', ru: 'Файл слияния (.kedit-merge.json) другого формата или повреждён.', zh: '合并文件（.kedit-merge.json）格式不同或已损坏。' });
   }
   const out = emptyMergeStore();
   for (const [k, s] of Object.entries(o.sources)) {
     const st = s as Partial<MergeSourceState> | undefined;
     if (!st || typeof st.name !== 'string' || !isRecordOfStrings(st.baseline ?? {}) || !isRecordOfStrings(st.rejected ?? {})) {
-      throw new MergeError({ en: `The merge file (.kedit-merge.json): the entry about source “${k}” is damaged.`, ru: `Файл слияния (.kedit-merge.json): повреждена запись об источнике «${k}».`, zh: `合并文件（.kedit-merge.json）：关于来源 “${k}” 的条目已损坏。` });
+      throw new MergeError({ en: `The merge file (.kedit-merge.json): the entry about source “${k}” is damaged.`, es: `El archivo de fusión (.kedit-merge.json): la entrada sobre el origen «${k}» está dañada.`, ru: `Файл слияния (.kedit-merge.json): повреждена запись об источнике «${k}».`, zh: `合并文件（.kedit-merge.json）：关于来源 “${k}” 的条目已损坏。` });
     }
     out.sources[k] = { name: st.name, baseline: { ...(st.baseline ?? {}) }, rejected: { ...(st.rejected ?? {}) } };
   }
@@ -498,7 +525,7 @@ const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCas
  * of the active mod or vanilla: their records are already part of your layers.
  */
 export function checkMergeSource(ctx: ModContext, sourceName: string): void {
-  if (same(sourceName, ctx.modName)) throw new MergeError({ en: `Cannot merge mod “${sourceName}” into itself.`, ru: `Нельзя слить мод «${sourceName}» сам в себя.`, zh: `不能将 Mod “${sourceName}” 合并到它自身。` });
+  if (same(sourceName, ctx.modName)) throw new MergeError({ en: `Cannot merge mod “${sourceName}” into itself.`, es: `No se puede fusionar el mod «${sourceName}» consigo mismo.`, ru: `Нельзя слить мод «${sourceName}» сам в себя.`, zh: `不能将 Mod “${sourceName}” 合并到它自身。` });
   const layer = ctx.layers.find((l) => same(l.name, sourceName)) ?? ctx.info.dependencies.find((d) => same(d, sourceName));
   if (layer !== undefined) {
     const name = typeof layer === 'string' ? layer : layer.name;
@@ -506,6 +533,9 @@ export function checkMergeSource(ctx: ModContext, sourceName: string): void {
       en:
         `Mod «${name}» is open as a dependency of «${ctx.modName}» (or is part of the game): its records are already loaded as a layer and cannot be merged. ` +
         'Remove it from the dependencies in the mod header if you want to move its data into your mod.',
+      es:
+        `El mod «${name}» está abierto como dependencia de «${ctx.modName}» (o forma parte del juego): sus registros ya están cargados como capa y no se pueden fusionar. ` +
+        'Quítalo de las dependencias del encabezado del mod si quieres mover sus datos a tu mod.',
       ru:
         `Мод «${name}» открыт как зависимость «${ctx.modName}» (или входит в игру): его записи уже подключены слоем и сливать их нельзя. ` +
         'Уберите его из зависимостей в заголовке мода, если хотите перенести его данные в свой мод.',

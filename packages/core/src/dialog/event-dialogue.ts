@@ -136,26 +136,26 @@ export function eventDialogueBaseName(holderName: string, eventCode: string | un
 /** Why the spec cannot be created (undefined — it can). */
 export function eventDialogueProblem(ctx: ModContext, spec: EventDialogueSpec): UiText | undefined {
   if (!Number.isInteger(spec.event) || spec.event < 0 || PACKAGE_EVENT_SKIP.includes(spec.event))
-    return { en: 'Choose an event', ru: 'Выберите событие', zh: '请选择事件' };
+    return { en: 'Choose an event', ru: 'Выберите событие', zh: '请选择事件', es: 'Elige un evento' };
   const who = spec.who;
   if (who.kind === 'package') {
-    if (typeOf(ctx, who.pkg) !== PACKAGE) return { en: 'Choose a dialogue package', ru: 'Выберите пакет диалогов', zh: '请选择对话包' };
+    if (typeOf(ctx, who.pkg) !== PACKAGE) return { en: 'Choose a dialogue package', ru: 'Выберите пакет диалогов', zh: '请选择对话包', es: 'Elige un paquete de diálogos' };
   } else {
     const type = typeOf(ctx, who.sid);
-    if (type === undefined) return { en: 'Choose who says it', ru: 'Выберите, у кого', zh: '请选择由谁说' };
+    if (type === undefined) return { en: 'Choose who says it', ru: 'Выберите, у кого', zh: '请选择由谁说', es: 'Elige quién lo dice' };
     if (!holderFields(type).includes(who.field))
-      return { en: `${type} has no package field «${who.field}»`, ru: `У ${type} нет поля пакета «${who.field}»`, zh: `${type} 没有对话包字段「${who.field}」` };
+      return { en: `${type} has no package field «${who.field}»`, es: `${type} no tiene el campo de paquete «${who.field}»`, ru: `У ${type} нет поля пакета «${who.field}»`, zh: `${type} 没有对话包字段「${who.field}」` };
   }
-  if (spec.race !== undefined && typeOf(ctx, spec.race) !== 'RACE') return { en: 'Choose a race', ru: 'Выберите расу', zh: '请选择种族' };
+  if (spec.race !== undefined && typeOf(ctx, spec.race) !== 'RACE') return { en: 'Choose a race', ru: 'Выберите расу', zh: '请选择种族', es: 'Elige una raza' };
   if (spec.dialog !== undefined) {
-    if (typeOf(ctx, spec.dialog) !== DIALOGUE) return { en: `${spec.dialog} is not a dialogue`, ru: `${spec.dialog} — не диалог`, zh: `${spec.dialog} 不是对话` };
+    if (typeOf(ctx, spec.dialog) !== DIALOGUE) return { en: `${spec.dialog} is not a dialogue`, es: `${spec.dialog} no es un diálogo`, ru: `${spec.dialog} — не диалог`, zh: `${spec.dialog} 不是对话` };
     return undefined;
   }
-  if ((spec.name ?? '').trim() === '') return { en: 'Give the dialogue a name', ru: 'Дайте диалогу имя', zh: '请为对话命名' };
+  if ((spec.name ?? '').trim() === '') return { en: 'Give the dialogue a name', ru: 'Дайте диалогу имя', zh: '请为对话命名', es: 'Dale un nombre al diálogo' };
   const lines = spec.lines ?? [];
-  if (lines.length === 0) return { en: 'Add a line', ru: 'Добавьте реплику', zh: '请添加台词' };
+  if (lines.length === 0) return { en: 'Add a line', ru: 'Добавьте реплику', zh: '请添加台词', es: 'Añade una línea' };
   const empty = lines.findIndex((l) => !l.texts.some((t) => t.trim() !== ''));
-  if (empty >= 0) return { en: `Line ${empty + 1} has no text`, ru: `У реплики ${empty + 1} нет текста`, zh: `台词 ${empty + 1} 没有文本` };
+  if (empty >= 0) return { en: `Line ${empty + 1} has no text`, es: `La línea ${empty + 1} no tiene texto`, ru: `У реплики ${empty + 1} нет текста`, zh: `台词 ${empty + 1} 没有文本` };
   return undefined;
 }
 

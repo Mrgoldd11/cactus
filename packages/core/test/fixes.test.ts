@@ -115,7 +115,7 @@ describe('new checks', () => {
     expect(ctx.history().undo.length).toBe(steps + 1);
     expect(ctx.get('A')!.refs.get('leader')!.map((r) => r.target)).toEqual(['B']);
     expect(codes(ctx)).toEqual([]);
-    expect(describeChangeset(ctx, ctx.history().undo.at(-1)!).text).toEqual({ ru: 'Исправлены ошибки проверки: 1', en: 'Fixed validation problems: 1', zh: '修复了检查问题：1' });
+    expect(describeChangeset(ctx, ctx.history().undo.at(-1)!).text).toEqual({ ru: 'Исправлены ошибки проверки: 1', en: 'Fixed validation problems: 1', zh: '修复了检查问题：1', es: 'Problemas de validación corregidos: 1' });
     ctx.undo();
     expect(codes(ctx)).toEqual(['too-many-refs:A:leader']);
   });

@@ -108,7 +108,7 @@ function recordTexts(rec: GameRecord, lower: GameRecord | undefined): TextEntry[
  */
 export function layerTexts(layers: readonly ConflictLayer[], source: string): TextEntry[] {
   const index = layers.findIndex((l) => l.name.toLowerCase() === source.toLowerCase());
-  if (index < 0) throw new EditError({ en: `Mod ${source} is not among the layers`, ru: `Мода ${source} нет среди слоёв`, zh: `Mod ${source} 不在图层中` });
+  if (index < 0) throw new EditError({ en: `Mod ${source} is not among the layers`, es: `El mod ${source} no está entre las capas`, ru: `Мода ${source} нет среди слоёв`, zh: `Mod ${source} 不在图层中` });
   const own = new Map<string, GameRecord>();
   for (const r of layers[index]!.file.records) own.set(r.stringId, r);
   const lower = lowerRecords(layers, index, new Set(own.keys()));
@@ -180,6 +180,7 @@ const EXTRAS_WORDS: Record<string, { deletes: string; created: string; object: (
   en: { deletes: 'deletes the record', created: 'new record', object: (k) => `object ${k}` },
   ru: { deletes: 'удаляет запись', created: 'новая запись', object: (k) => `объект ${k}` },
   zh: { deletes: '删除该记录', created: '新记录', object: (k) => `对象 ${k}` },
+  es: { deletes: 'elimina el registro', created: 'registro nuevo', object: (k) => `objeto ${k}` },
 };
 
 /** Check a translation mod: is everything it sets a text of the originals `sources`. */
@@ -222,7 +223,7 @@ export function translationExtras(ctx: ModContext, sources: readonly string[], l
  */
 export function setTranslation(ctx: ModContext, id: string, field: string, text: string): void {
   const lower = ctx.lower(id);
-  if (!ctx.get(id)) throw new EditError({ en: `No record ${id}`, ru: `Записи ${id} нет`, zh: `没有记录 ${id}` });
+  if (!ctx.get(id)) throw new EditError({ en: `No record ${id}`, es: `No existe el registro ${id}`, ru: `Записи ${id} нет`, zh: `没有记录 ${id}` });
   ctx.editRecord(id, (d) => {
     if (field === NAME_FIELD) {
       d.name = text === '' && lower ? lower.name : keep(text, lower?.name);
@@ -314,7 +315,7 @@ function parseTranslationPo(text: string): ParsedTranslationFile {
     if (bar <= 0) continue;
     rows.push({ id: e.msgctxt.slice(0, bar), field: e.msgctxt.slice(bar + 1), original: e.msgid, translation: e.msgstr[0] ?? '' });
   }
-  if (rows.length === 0 && po.entries.length > 0) throw new EditError({ en: 'Translation file: the PO has no entries with msgctxt “id|field” — it is not an editor export', ru: 'Файл перевода: в PO нет строк с msgctxt «id|поле» — это не выгрузка редактора', zh: '翻译文件：PO 中没有 msgctxt 为 “id|字段” 的条目——这不是编辑器导出的文件' });
+  if (rows.length === 0 && po.entries.length > 0) throw new EditError({ en: 'Translation file: the PO has no entries with msgctxt “id|field” — it is not an editor export', ru: 'Файл перевода: в PO нет строк с msgctxt «id|поле» — это не выгрузка редактора', zh: '翻译文件：PO 中没有 msgctxt 为 “id|字段” 的条目——这不是编辑器导出的文件', es: 'Archivo de traducción: el PO no tiene entradas con msgctxt «id|campo»; no es una exportación del editor' });
   const source = po.headers.get('X-Kedit-Source');
   return { ...(source ? { source } : {}), rows };
 }
@@ -377,15 +378,15 @@ export function parseTranslationFile(text: string): ParsedTranslationFile {
     try {
       data = JSON.parse(t);
     } catch (e) {
-      throw new EditError({ en: `Translation file: invalid JSON (${(e as Error).message})`, ru: `Файл перевода: неверный JSON (${(e as Error).message})`, zh: `翻译文件：无效的 JSON（${(e as Error).message}）` }, { cause: e });
+      throw new EditError({ en: `Translation file: invalid JSON (${(e as Error).message})`, es: `Archivo de traducción: JSON no válido (${(e as Error).message})`, ru: `Файл перевода: неверный JSON (${(e as Error).message})`, zh: `翻译文件：无效的 JSON（${(e as Error).message}）` }, { cause: e });
     }
     const d = data as { format?: unknown; source?: unknown; rows?: unknown };
-    if (d.format !== TRANSLATION_JSON_FORMAT || !Array.isArray(d.rows)) throw new EditError({ en: `Translation file: expected JSON with format "${TRANSLATION_JSON_FORMAT}" and rows`, ru: `Файл перевода: ожидался JSON с format "${TRANSLATION_JSON_FORMAT}" и rows`, zh: `翻译文件：应为含 format "${TRANSLATION_JSON_FORMAT}" 和 rows 的 JSON` });
+    if (d.format !== TRANSLATION_JSON_FORMAT || !Array.isArray(d.rows)) throw new EditError({ en: `Translation file: expected JSON with format "${TRANSLATION_JSON_FORMAT}" and rows`, es: `Archivo de traducción: se esperaba un JSON con el formato "${TRANSLATION_JSON_FORMAT}" y rows`, ru: `Файл перевода: ожидался JSON с format "${TRANSLATION_JSON_FORMAT}" и rows`, zh: `翻译文件：应为含 format "${TRANSLATION_JSON_FORMAT}" 和 rows 的 JSON` });
     const rows: TranslationFileRow[] = [];
     for (const [n, x] of (d.rows as unknown[]).entries()) {
       const r = x as Record<string, unknown>;
       if (typeof r['id'] !== 'string' || typeof r['field'] !== 'string' || typeof r['translation'] !== 'string') {
-        throw new EditError({ en: `Translation file: row ${n + 1} has no id, field or translation`, ru: `Файл перевода: строка ${n + 1} без id, field или translation`, zh: `翻译文件：第 ${n + 1} 行缺少 id、field 或 translation` });
+        throw new EditError({ en: `Translation file: row ${n + 1} has no id, field or translation`, es: `Archivo de traducción: la fila ${n + 1} no tiene id, field ni translation`, ru: `Файл перевода: строка ${n + 1} без id, field или translation`, zh: `翻译文件：第 ${n + 1} 行缺少 id、field 或 translation` });
       }
       const row: TranslationFileRow = { id: r['id'], field: r['field'], translation: r['translation'] };
       if (typeof r['original'] === 'string') row.original = r['original'];
@@ -400,7 +401,7 @@ export function parseTranslationFile(text: string): ParsedTranslationFile {
   const head = (table[0] ?? []).map((h) => h.trim().toLowerCase());
   const col = (name: string): number => head.indexOf(name);
   const [ci, cf, ct] = [col('id'), col('field'), col('translation')];
-  if (ci < 0 || cf < 0 || ct < 0) throw new EditError({ en: 'Translation file: the CSV needs columns id, field and translation', ru: 'Файл перевода: в CSV нужны колонки id, field и translation', zh: '翻译文件：CSV 需要 id、field 和 translation 列' });
+  if (ci < 0 || cf < 0 || ct < 0) throw new EditError({ en: 'Translation file: the CSV needs columns id, field and translation', ru: 'Файл перевода: в CSV нужны колонки id, field и translation', zh: '翻译文件：CSV 需要 id、field 和 translation 列', es: 'Archivo de traducción: el CSV necesita las columnas id, field y translation' });
   const co = col('original');
   const cty = col('type');
   const cr = col('record');
@@ -480,6 +481,11 @@ const REPORT_WORDS: Record<string, { head: (applied: number, same: number, empty
     head: (a, s, e, st, u) => `applied ${a}, unchanged ${s}, empty ${e}, original changed ${st}, not in the original ${u}`,
     stale: (x, a, b) => `original changed ${x}: was ${a} → now ${b}`,
     unknown: 'not in the original:',
+  },
+  es: {
+    head: (a, s, e, st, u) => `aplicados ${a}, sin cambios ${s}, vacíos ${e}, original cambiado ${st}, fuera del original ${u}`,
+    stale: (x, a, b) => `original cambiado ${x}: antes ${a} → ahora ${b}`,
+    unknown: 'no está en el original:',
   },
   ru: {
     head: (a, s, e, st, u) => `применено ${a}, без изменений ${s}, пустых ${e}, оригинал изменился ${st}, нет в оригинале ${u}`,

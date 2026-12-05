@@ -25,18 +25,19 @@ export interface WhereEdge {
   ru: string;
   en: string;
   zh?: string;
+  es?: string;
   /** Role, if this is the first step from the source record. */
   role?: WhereRole;
 }
 
-const sold: WhereEdge = { ru: 'в ассортименте', en: 'in vendor list', zh: '在商品列表中', role: 'sold' };
-const gear: WhereEdge = { ru: 'снаряжение', en: 'equipment', zh: '装备', role: 'carried' };
-const placed: WhereEdge = { ru: 'в группе предметов', en: 'in item placement group', zh: '在物品摆放组中', role: 'lying' };
-const member: WhereEdge = { ru: 'в отряде', en: 'squad member', zh: '小队成员', role: 'member' };
-const town: WhereEdge = { ru: 'живут в городе', en: 'town residents', zh: '城镇居民', role: 'lives' };
-const faction: WhereEdge = { ru: 'отряды фракции', en: 'faction squads', zh: '派系小队', role: 'lives' };
-const wild: WhereEdge = { ru: 'бродят в биоме', en: 'biome spawns', zh: '生物群系刷新', role: 'lives' };
-const says: WhereEdge = { ru: 'диалог', en: 'dialogue', zh: '对话', role: 'says' };
+const sold: WhereEdge = { ru: 'в ассортименте', en: 'in vendor list', zh: '在商品列表中', es: 'en la lista del vendedor', role: 'sold' };
+const gear: WhereEdge = { ru: 'снаряжение', en: 'equipment', zh: '装备', es: 'equipamiento', role: 'carried' };
+const placed: WhereEdge = { ru: 'в группе предметов', en: 'in item placement group', zh: '在物品摆放组中', es: 'en el grupo de colocación de objetos', role: 'lying' };
+const member: WhereEdge = { ru: 'в отряде', en: 'squad member', zh: '小队成员', es: 'miembro del escuadrón', role: 'member' };
+const town: WhereEdge = { ru: 'живут в городе', en: 'town residents', zh: '城镇居民', es: 'residentes de la ciudad', role: 'lives' };
+const faction: WhereEdge = { ru: 'отряды фракции', en: 'faction squads', zh: '派系小队', es: 'escuadrones de la facción', role: 'lives' };
+const wild: WhereEdge = { ru: 'бродят в биоме', en: 'biome spawns', zh: '生物群系刷新', es: 'apariciones en el bioma', role: 'lives' };
+const says: WhereEdge = { ru: 'диалог', en: 'dialogue', zh: '对话', es: 'diálogo', role: 'says' };
 
 /** `TYPE.category` (of the source record) → meaning of the link. `TYPE.*` — any category. */
 export const UP_EDGES: Readonly<Record<string, WhereEdge>> = {
@@ -44,60 +45,60 @@ export const UP_EDGES: Readonly<Record<string, WhereEdge>> = {
   'CHARACTER.weapons': gear,
   'CHARACTER.crossbows': gear,
   'CHARACTER.clothing': gear,
-  'CHARACTER.inventory': { ru: 'в инвентаре', en: 'inventory', zh: '物品栏', role: 'carried' },
-  'CHARACTER.vendors': { ru: 'торгует', en: 'trades from', zh: '出售来自' },
+  'CHARACTER.inventory': { ru: 'в инвентаре', en: 'inventory', zh: '物品栏', es: 'en el inventario', role: 'carried' },
+  'CHARACTER.vendors': { ru: 'торгует', en: 'trades from', zh: '出售来自', es: 'vende desde' },
   'ANIMAL_CHARACTER.weapon': gear,
   'ITEM_PLACEMENT_GROUP.*': placed,
-  'SQUAD_TEMPLATE.special items': { ru: 'особые предметы отряда', en: 'squad special items', zh: '小队特殊物品', role: 'carried' },
-  'SQUAD_TEMPLATE.vendors': { ru: 'торговец отряда', en: 'squad vendor', zh: '小队商人' },
-  'SQUAD_TEMPLATE.leader': { ru: 'лидер отряда', en: 'squad leader', zh: '小队首领', role: 'member' },
+  'SQUAD_TEMPLATE.special items': { ru: 'особые предметы отряда', en: 'squad special items', zh: '小队特殊物品', es: 'objetos especiales del escuadrón', role: 'carried' },
+  'SQUAD_TEMPLATE.vendors': { ru: 'торговец отряда', en: 'squad vendor', zh: '小队商人', es: 'vendedor del escuadrón' },
+  'SQUAD_TEMPLATE.leader': { ru: 'лидер отряда', en: 'squad leader', zh: '小队首领', es: 'líder del escuadrón', role: 'member' },
   'SQUAD_TEMPLATE.squad': member,
   'SQUAD_TEMPLATE.squad2': member,
-  'SQUAD_TEMPLATE.choosefrom list': { ru: 'один из вариантов', en: 'choose-from list', zh: '候选列表', role: 'member' },
-  'SQUAD_TEMPLATE.animals': { ru: 'животные отряда', en: 'squad animals', zh: '小队动物', role: 'member' },
-  'SQUAD_TEMPLATE.animals2': { ru: 'животные отряда', en: 'squad animals', zh: '小队动物', role: 'member' },
-  'SQUAD_TEMPLATE.housemates': { ru: 'соседи по дому', en: 'housemates', zh: '室友', role: 'lives' },
-  'SQUAD_TEMPLATE.slaves': { ru: 'рабы отряда', en: 'slaves', zh: '小队奴隶', role: 'lives' },
-  'SQUAD_TEMPLATE.prisoners': { ru: 'пленники отряда', en: 'prisoners', zh: '小队囚犯', role: 'lives' },
-  'SQUAD_TEMPLATE.building': { ru: 'здание отряда', en: 'squad building', zh: '小队建筑', role: 'lives' },
-  'SQUAD_TEMPLATE.dialog leader': { ru: 'диалог лидера', en: 'leader dialogue', zh: '首领对话', role: 'says' },
-  'SQUAD_TEMPLATE.dialog squad': { ru: 'диалог отряда', en: 'squad dialogue', zh: '小队对话', role: 'says' },
-  'SQUAD_TEMPLATE.dialog animal': { ru: 'диалог животных', en: 'animal dialogue', zh: '动物对话', role: 'says' },
-  'UNIQUE_SQUAD_TEMPLATE.leader': { ru: 'лидер отряда', en: 'squad leader', zh: '小队首领', role: 'member' },
+  'SQUAD_TEMPLATE.choosefrom list': { ru: 'один из вариантов', en: 'choose-from list', zh: '候选列表', es: 'lista de elección', role: 'member' },
+  'SQUAD_TEMPLATE.animals': { ru: 'животные отряда', en: 'squad animals', zh: '小队动物', es: 'animales del escuadrón', role: 'member' },
+  'SQUAD_TEMPLATE.animals2': { ru: 'животные отряда', en: 'squad animals', zh: '小队动物', es: 'animales del escuadrón', role: 'member' },
+  'SQUAD_TEMPLATE.housemates': { ru: 'соседи по дому', en: 'housemates', zh: '室友', es: 'compañeros de casa', role: 'lives' },
+  'SQUAD_TEMPLATE.slaves': { ru: 'рабы отряда', en: 'slaves', zh: '小队奴隶', es: 'esclavos', role: 'lives' },
+  'SQUAD_TEMPLATE.prisoners': { ru: 'пленники отряда', en: 'prisoners', zh: '小队囚犯', es: 'prisioneros', role: 'lives' },
+  'SQUAD_TEMPLATE.building': { ru: 'здание отряда', en: 'squad building', zh: '小队建筑', es: 'edificio del escuadrón', role: 'lives' },
+  'SQUAD_TEMPLATE.dialog leader': { ru: 'диалог лидера', en: 'leader dialogue', zh: '首领对话', es: 'diálogo del líder', role: 'says' },
+  'SQUAD_TEMPLATE.dialog squad': { ru: 'диалог отряда', en: 'squad dialogue', zh: '小队对话', es: 'diálogo del escuadrón', role: 'says' },
+  'SQUAD_TEMPLATE.dialog animal': { ru: 'диалог животных', en: 'animal dialogue', zh: '动物对话', es: 'diálogo de animales', role: 'says' },
+  'UNIQUE_SQUAD_TEMPLATE.leader': { ru: 'лидер отряда', en: 'squad leader', zh: '小队首领', es: 'líder del escuadrón', role: 'member' },
   'UNIQUE_SQUAD_TEMPLATE.squad': member,
   'TOWN.residents': town,
-  'TOWN.default resident': { ru: 'жители по умолчанию', en: 'default residents', zh: '默认居民', role: 'lives' },
-  'TOWN.bar squads': { ru: 'в баре города', en: 'bar squads', zh: '酒吧小队', role: 'lives' },
-  'TOWN.roaming squads': { ru: 'бродят у города', en: 'roaming squads', zh: '城镇周边游荡小队', role: 'lives' },
-  'TOWN.loot spawn': { ru: 'добыча в городе', en: 'loot spawn', zh: '战利品刷新', role: 'loot' },
-  'TOWN.override town': { ru: 'вариант города', en: 'town override of', zh: '城镇变体' },
-  'TOWN.debris building': { ru: 'обломки в городе', en: 'debris building', zh: '城镇废墟', role: 'lives' },
+  'TOWN.default resident': { ru: 'жители по умолчанию', en: 'default residents', zh: '默认居民', es: 'residentes por defecto', role: 'lives' },
+  'TOWN.bar squads': { ru: 'в баре города', en: 'bar squads', zh: '酒吧小队', es: 'escuadrones del bar', role: 'lives' },
+  'TOWN.roaming squads': { ru: 'бродят у города', en: 'roaming squads', zh: '城镇周边游荡小队', es: 'escuadrones que rondan', role: 'lives' },
+  'TOWN.loot spawn': { ru: 'добыча в городе', en: 'loot spawn', zh: '战利品刷新', es: 'aparición de botín', role: 'loot' },
+  'TOWN.override town': { ru: 'вариант города', en: 'town override of', zh: '城镇变体', es: 'variante de la ciudad' },
+  'TOWN.debris building': { ru: 'обломки в городе', en: 'debris building', zh: '城镇废墟', es: 'edificio en ruinas', role: 'lives' },
   'FACTION.residents': faction,
   'FACTION.default resident': faction,
   'FACTION.bar squads': faction,
   'FACTION.squads': faction,
   'FACTION.squad default': faction,
   'FACTION.roaming squads': faction,
-  'FACTION.item spawns': { ru: 'добыча фракции', en: 'faction item spawns', zh: '派系物品刷新', role: 'loot' },
-  'FACTION.dialog default': { ru: 'диалог фракции', en: 'faction dialogue', zh: '派系对话', role: 'says' },
-  'FACTION_CAMPAIGN.squads to use': { ru: 'отряды набега', en: 'campaign squads', zh: '袭击小队', role: 'lives' },
-  'FACTION_CAMPAIGN.special leader': { ru: 'лидер набега', en: 'campaign leader', zh: '袭击首领', role: 'member' },
-  'SINGLE_DIPLOMATIC_ASSAULT.main squad': { ru: 'отряд набега', en: 'assault squad', zh: '袭击小队', role: 'lives' },
+  'FACTION.item spawns': { ru: 'добыча фракции', en: 'faction item spawns', zh: '派系物品刷新', es: 'apariciones de objetos de la facción', role: 'loot' },
+  'FACTION.dialog default': { ru: 'диалог фракции', en: 'faction dialogue', zh: '派系对话', es: 'diálogo de la facción', role: 'says' },
+  'FACTION_CAMPAIGN.squads to use': { ru: 'отряды набега', en: 'campaign squads', zh: '袭击小队', es: 'escuadrones de la incursión', role: 'lives' },
+  'FACTION_CAMPAIGN.special leader': { ru: 'лидер набега', en: 'campaign leader', zh: '袭击首领', es: 'líder de la incursión', role: 'member' },
+  'SINGLE_DIPLOMATIC_ASSAULT.main squad': { ru: 'отряд набега', en: 'assault squad', zh: '袭击小队', es: 'escuadrón de asalto', role: 'lives' },
   'BIOME_GROUP.homeless spawns': wild,
   'BIOMES.homeless spawns': wild,
-  'BIOME_GROUP.nests': { ru: 'гнездо в биоме', en: 'biome nest', zh: '生物群系巢穴', role: 'lives' },
-  'BIOMES.nests': { ru: 'гнездо в биоме', en: 'biome nest', zh: '生物群系巢穴', role: 'lives' },
-  'BUILDING.spawns': { ru: 'появляются у здания', en: 'building spawns', zh: '建筑刷新', role: 'lives' },
-  'ROAD.spawns': { ru: 'на дорогах', en: 'road spawns', zh: '道路刷新', role: 'lives' },
-  'NEW_GAME_STARTOFF.squad': { ru: 'старт игры', en: 'game start', zh: '游戏开局', role: 'member' },
-  'NEW_GAME_STARTOFF.town': { ru: 'старт игры', en: 'game start', zh: '游戏开局', role: 'lives' },
-  'DIALOGUE_LINE.lines': { ru: 'продолжение реплики', en: 'follows line', zh: '后续台词', role: 'says' },
-  'DIALOGUE.lines': { ru: 'реплика диалога', en: 'dialogue line', zh: '对话台词', role: 'says' },
-  'DIALOGUE_PACKAGE.dialogs': { ru: 'в пакете диалогов', en: 'in dialogue package', zh: '在对话包中', role: 'says' },
-  'DIALOGUE_PACKAGE.inheritsFrom': { ru: 'наследуется пакетом', en: 'inherited by', zh: '被继承于', role: 'says' },
+  'BIOME_GROUP.nests': { ru: 'гнездо в биоме', en: 'biome nest', zh: '生物群系巢穴', es: 'nido del bioma', role: 'lives' },
+  'BIOMES.nests': { ru: 'гнездо в биоме', en: 'biome nest', zh: '生物群系巢穴', es: 'nido del bioma', role: 'lives' },
+  'BUILDING.spawns': { ru: 'появляются у здания', en: 'building spawns', zh: '建筑刷新', es: 'apariciones en el edificio', role: 'lives' },
+  'ROAD.spawns': { ru: 'на дорогах', en: 'road spawns', zh: '道路刷新', es: 'apariciones en las carreteras', role: 'lives' },
+  'NEW_GAME_STARTOFF.squad': { ru: 'старт игры', en: 'game start', zh: '游戏开局', es: 'inicio de partida', role: 'member' },
+  'NEW_GAME_STARTOFF.town': { ru: 'старт игры', en: 'game start', zh: '游戏开局', es: 'inicio de partida', role: 'lives' },
+  'DIALOGUE_LINE.lines': { ru: 'продолжение реплики', en: 'follows line', zh: '后续台词', es: 'sigue a la línea', role: 'says' },
+  'DIALOGUE.lines': { ru: 'реплика диалога', en: 'dialogue line', zh: '对话台词', es: 'línea de diálogo', role: 'says' },
+  'DIALOGUE_PACKAGE.dialogs': { ru: 'в пакете диалогов', en: 'in dialogue package', zh: '在对话包中', es: 'en el paquete de diálogos', role: 'says' },
+  'DIALOGUE_PACKAGE.inheritsFrom': { ru: 'наследуется пакетом', en: 'inherited by', zh: '被继承于', es: 'heredado por', role: 'says' },
   'CHARACTER.dialogue': says,
   'CHARACTER.announcement dialogue': says,
-  'CHARACTER.dialogue package': { ru: 'пакет диалогов персонажа', en: 'character dialogue package', zh: '角色对话包', role: 'says' },
+  'CHARACTER.dialogue package': { ru: 'пакет диалогов персонажа', en: 'character dialogue package', zh: '角色对话包', es: 'paquete de diálogos del personaje', role: 'says' },
 };
 
 /** Types that are a "place" by themselves: further up we follow only the table, but the place is recorded. */
@@ -148,6 +149,7 @@ export interface WhereStep extends WhereRecordInfo {
   category: string;
   ru: string;
   en: string;
+  es?: string;
 }
 
 export interface WherePlace extends WhereRecordInfo {
@@ -161,7 +163,7 @@ export interface WherePlace extends WhereRecordInfo {
 
 export interface WhereNode extends WhereRecordInfo {
   /** Link: this record references the lower node via category `category`. */
-  via?: { category: string; ru: string; en: string; zh?: string };
+  via?: { category: string; ru: string; en: string; zh?: string; es?: string };
   /** Icon path (field `icon`, relative to the game folder), if any. */
   icon?: string;
   up: WhereNode[];
@@ -293,7 +295,7 @@ class WhereWalker {
   }
 
   step(p: WhereParent): WhereStep {
-    return { ...info(this.ctx, p.source), category: p.category, ru: p.edge.ru, en: p.edge.en, ...(p.edge.zh ? { zh: p.edge.zh } : {}) };
+    return { ...info(this.ctx, p.source), category: p.category, ru: p.edge.ru, en: p.edge.en, ...(p.edge.zh ? { zh: p.edge.zh } : {}), ...(p.edge.es ? { es: p.edge.es } : {}) };
   }
 
   /**
@@ -379,7 +381,7 @@ export function whereInGame(ctx: ModContext, id: string, options: WhereOptions =
   const maxDepth = options.maxDepth ?? 10;
   const sampleSize = options.instanceSample ?? 5;
   const rootRec = ctx.get(id);
-  if (!rootRec) throw new UiTextError({ en: `No record “${id}”`, ru: `Нет записи «${id}»`, zh: `没有记录 “${id}”` });
+  if (!rootRec) throw new UiTextError({ en: `No record “${id}”`, es: `No existe el registro «${id}»`, ru: `Нет записи «${id}»`, zh: `没有记录 “${id}”` });
   const w = new WhereWalker(ctx, world);
 
   const decorate = (node: WhereNode, rec: GameRecord): void => {
@@ -415,7 +417,7 @@ export function whereInGame(ctx: ModContext, id: string, options: WhereOptions =
     const limit = depth >= maxDepth ? 0 : Math.min(ps.length, maxChildren, Math.max(0, maxNodes - count));
     for (const p of ps.slice(0, limit)) {
       const rec = ctx.get(p.source)!;
-      const child: WhereNode = { ...info(ctx, p.source, rec), via: { category: p.category, ru: p.edge.ru, en: p.edge.en, ...(p.edge.zh ? { zh: p.edge.zh } : {}) }, up: [] };
+      const child: WhereNode = { ...info(ctx, p.source, rec), via: { category: p.category, ru: p.edge.ru, en: p.edge.en, ...(p.edge.zh ? { zh: p.edge.zh } : {}), ...(p.edge.es ? { es: p.edge.es } : {}) }, up: [] };
       count++;
       node.up.push(child);
       if (expanded.has(p.source)) {
@@ -659,8 +661,45 @@ const whereZh: WhereWords = {
   moreHidden: (n) => `… 另有 ${n} 个`,
 };
 
+const whereEs: WhereWords = {
+  roles: {
+    placed: 'Colocado en el mundo',
+    sold: 'Vendido por',
+    carried: 'Llevado por',
+    lying: 'Yace en el mundo',
+    loot: 'Botín',
+    member: 'Miembro de',
+    lives: 'Vive',
+    says: 'Dice',
+    related: 'Relacionado con',
+  },
+  kinds: { town: 'ciudad', building: 'edificio', faction: 'facción', biome: 'bioma', road: 'carreteras', start: 'inicio', campaign: 'incursión' },
+  groups: { faction: 'facciones', biome: 'biomas', road: 'carreteras', campaign: 'incursiones', start: 'inicio de partida' },
+  andMore: (n) => ` y ${n} más`,
+  squadOfLeader: (s) => `escuadrón «${s}»`,
+  ofSquad: (s) => `escuadrón «${s}»`,
+  noPlace: ' — no se encontró un lugar en el mundo',
+  variantNote: ' (* — solo en una variante de la ciudad: destruida, tomada…)',
+  icon: 'icono',
+  noWorld: '(archivos de nivel no cargados: sin coordenadas)',
+  instances: 'Instancias en zonas',
+  nothing: 'No aparece en el mundo: no hay vínculos ascendentes (vendedores, portadores, escuadrones, ciudades).',
+  path: 'ruta',
+  trader: 'vendedor',
+  withHim: 'con',
+  faction: 'facción',
+  interior: 'interior',
+  exterior: 'letrero',
+  squad: 'escuadrón',
+  morePlaces: (n) => `… ${n} lugares con coordenadas más`,
+  moreFacts: (n, total) => `… y ${n} más (${total} en total)`,
+  tree: 'Vínculos (árbol):',
+  seeAbove: '  (ver arriba)',
+  moreHidden: (n) => `… ${n} más`,
+};
+
 /** Summary words per interface language; a language without an entry uses English. */
-const WHERE_WORDS: Readonly<Record<string, WhereWords>> = { en: whereEn, ru: whereRu, zh: whereZh };
+const WHERE_WORDS: Readonly<Record<string, WhereWords>> = { en: whereEn, ru: whereRu, zh: whereZh, es: whereEs };
 
 function whereWords(lang = 'en'): WhereWords {
   return WHERE_WORDS[lang] ?? whereEn;
@@ -778,7 +817,7 @@ export function formatWhere(res: WhereResult, options: FormatWhereOptions = {}):
       for (const c of n.up) {
         const pad = '  '.repeat(depth + 1);
         const via = c.via!;
-        const edge = lang === 'ru' ? via.ru : lang === 'en' ? via.en : (via.zh ?? via.en);
+        const edge = lang === 'ru' ? via.ru : lang === 'en' ? via.en : lang === 'es' ? (via.es ?? via.en) : (via.zh ?? via.en);
         lines.push(`${pad}← ${c.type} ${label(c)}  ${via.category} — ${edge}${c.repeat ? w.seeAbove : ''}`);
         for (const t of c.towns ?? []) lines.push(`${pad}    ⌖ ${formatPosition(t.position, t.zones[0], lang)}`);
         walk(c, depth + 1);

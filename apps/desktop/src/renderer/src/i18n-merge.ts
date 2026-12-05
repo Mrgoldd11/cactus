@@ -216,3 +216,95 @@ export const mergeRu: MergeStrings = {
   mgStatusMerged: (n: number, name: string) => `Слито записей: ${n} из ${name}`,
   mgFilesNote: 'Решения (пропущенные записи, что и когда слито) при сохранении записываются рядом с модом в файл .kedit-merge.json.',
 };
+
+export const mergeEs: MergeStrings = {
+  panel_merge: 'Fusionar mods',
+  mergeHint: 'Trae registros de otro mod al tuyo: consulta qué es nuevo, qué ha cambiado o se ha eliminado y resuelve los conflictos campo por campo.',
+  mgSource: 'Mod de origen',
+  mgPick: '— elige un mod —',
+  mgBrowse: 'Elegir archivo…',
+  mgRefresh: 'Volver a leer',
+  mgRefreshTip: 'Vuelve a leer el archivo de origen (por si su autor lo ha actualizado).',
+  mgIntro: (mod: string) => `Elige un mod cuyos registros quieras traer a «${mod}». La lista solo muestra las diferencias. Nada cambia hasta que pulses «Fusionar seleccionados»; un solo Ctrl+Z deshace toda la fusión.`,
+  mgIdentical: 'No hay nada que fusionar: todos los registros del origen ya están en tu mod.',
+  mgCounts: (c: MergeCountsView) =>
+    `nuevos: ${c.new}, modificados: ${c.changed}, eliminados: ${c.deleted}, conflictos: ${c.conflicts}` +
+    (c.alreadyMerged ? `, ya fusionados: ${c.alreadyMerged}` : '') +
+    (c.identical ? `, idénticos: ${c.identical}` : '') +
+    (c.rejected ? `, omitidos: ${c.rejected}` : '') +
+    (c.blocked ? `, no fusionables: ${c.blocked}` : ''),
+  mgKindNew: 'nuevos',
+  mgKindChanged: 'modificados',
+  mgKindDeleted: 'eliminados',
+  mgKindTip: 'Muestra u oculta este tipo de cambio.',
+  mgType: 'Tipo',
+  mgTypeAll: 'Todos los tipos',
+  mgSearch: 'Filtrar por nombre o id…',
+  mgOnlyConflicts: 'Solo conflictos',
+  mgShowSkipped: 'Mostrar omitidos',
+  mgShowSkippedTip: 'Muestra los registros que rechazaste antes (se ocultan en las fusiones siguientes). Pulsa ○ en una fila para recuperarlo.',
+  mgNextConflict: 'Siguiente conflicto',
+  mgNoConflicts: 'No hay conflictos en la lista.',
+  mgShown: (shown: number, all: number) => `Filas: ${shown} de ${all}`,
+  mgCap: (n: number) => `Se muestran las primeras ${n}.`,
+  mgMore: 'Mostrar más',
+  mgIgnore: 'Ignorar (dejar como está, se preguntará de nuevo la próxima vez)',
+  mgAccept: 'Aceptar (fusionar este registro)',
+  mgReject: 'Rechazar (ocultar en las próximas fusiones)',
+  mgSelectShown: 'Seleccionar todos los mostrados',
+  mgClear: 'Quitar selección',
+  mgRejectSelected: (n: number) => `Rechazar seleccionados (${n})`,
+  mgApply: (n: number) => `Fusionar seleccionados (${n})`,
+  mgRecursive: 'Con registros vinculados',
+  mgRecursiveTip: 'Junto con cada registro elegido, trae todo lo que referencia entre los cambios (un diálogo completo con sus líneas).',
+  mgFixRefs: 'Corregir referencias',
+  mgFixRefsTip: 'Trae también los registros nuevos a los que apuntan los elegidos, para que ninguna referencia quede en el aire.',
+  mgConflictsDefault: 'Conflictos sin resolver',
+  mgConflictsMine: 'conservar el mío',
+  mgConflictsSource: 'tomar del origen',
+  mgLevelData: 'Datos de nivel (zonas, interiores)',
+  mgLevelDataTip: 'El editor aún no puede leer ni escribir datos de nivel: solo se detectan y se anotan en el informe.',
+  mgLevelFound: (n: number, dir: string) => `El origen tiene datos de nivel (${n} archivos en ${dir}). El editor aún no puede fusionarlos: los archivos se dejan intactos; cópialos a mano o fusiónalos en FCS.`,
+  mgMissingDeps: (list: string) => `El origen depende de mods de los que tu mod no depende: ${list}.`,
+  mgPreview: (p: MergePreviewView) =>
+    `Se fusionarán ${p.accepted} registros (nuevos: ${p.created}, modificados: ${p.changed}, eliminados: ${p.deleted})` +
+    (p.byClosure ? `; por vínculos: +${p.byClosure}` : '') +
+    (p.toSource + p.toMine ? `; conflictos: del origen ${p.toSource}, conservados los míos ${p.toMine}` : ''),
+  mgNothing: 'No hay nada seleccionado.',
+  mgDone: (d: MergeDoneView) =>
+    d.accepted === 0
+      ? 'No se fusionó nada.'
+      : `Se fusionaron ${d.accepted} registros (nuevos: ${d.created}, modificados: ${d.changed}, eliminados: ${d.deleted})` +
+        (d.tookSource + d.keptMine ? `; conflictos: del origen ${d.tookSource}, conservados los míos ${d.keptMine}` : '') +
+        (d.addedByClosure ? `; por vínculos: +${d.addedByClosure}` : '') +
+        (d.skipped ? `; omitidos: ${d.skipped}` : ''),
+  mgDangling: (n: number) => `Referencias de registros fusionados que apuntan a registros inexistentes: ${n}. Fusiónalos también o activa «Corregir referencias».`,
+  mgUndoHint: 'Ctrl+Z deshace toda la fusión en un solo paso.',
+  mgLevelNote: 'Los datos de nivel (zonas, leveldata.level, interiors.level) no se fusionaron: el editor aún no puede escribirlos. Los archivos están intactos: cópialos a mano o fusiónalos en FCS.',
+  mgLast: (at: string, n: number) => `Última fusión desde este mod: ${at}, registros: ${n}.`,
+  mgSkippedTitle: 'Omitidos',
+  mgRecordNew: 'Se creará un registro nuevo.',
+  mgRecordDeleted: 'El registro se eliminará de tu mod.',
+  mgOpen: 'Abrir el registro',
+  mgMine: 'Tuyo',
+  mgTheirs: 'Origen',
+  mgWas: 'antes',
+  mgBecomes: 'ahora',
+  mgFieldConflict: 'Conflicto: ambos mods han cambiado este campo',
+  mgReasonBoth: 'Tanto tu mod como el origen han cambiado el mismo campo.',
+  mgReasonMineDeleted: 'Has eliminado este registro y el origen lo modifica. Recupéralo del origen o déjalo eliminado.',
+  mgReasonSourceDeleted: 'El origen elimina un registro que tu mod ha modificado. Elimínalo también o conserva el tuyo.',
+  mgKeepRecord: 'Conservar el mío',
+  mgTakeRecord: 'Tomar del origen',
+  mgDeleteRecord: 'Eliminar',
+  mgRestoreRecord: 'Recuperar del origen',
+  mgBlocked: (why: string) => `No se puede fusionar: ${why}`,
+  mgStale: 'El origen ha cambiado este registro después de que lo rechazaras.',
+  mgLinks: (n: number) => `Referencias a otros registros modificados: ${n}.`,
+  mgRowDangling: (n: number) => `Referencias a registros inexistentes: ${n}.`,
+  mgNoPlan: 'No se pudo crear la lista.',
+  mgBadFile: 'No se pudo leer el archivo.',
+  mgStoreBad: (err: string) => `El archivo de fusión junto al mod está dañado; las decisiones se han reiniciado: ${err}`,
+  mgStatusMerged: (n: number, name: string) => `Se fusionaron ${n} registros de ${name}`,
+  mgFilesNote: 'Las decisiones (registros omitidos, qué se fusionó y cuándo) se guardan junto al mod en un archivo .kedit-merge.json al guardar.',
+};

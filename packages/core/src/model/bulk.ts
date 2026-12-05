@@ -82,7 +82,7 @@ export interface BulkPreview {
 /** Records of the type matching the conditions, without ones deleted by the mod; order as in the layers. */
 export function bulkSelect(ctx: ModContext, query: BulkQuery): GameRecord[] {
   const type = typeof query.type === 'number' ? query.type : /^\d+$/.test(query.type) ? Number(query.type) : ctx.typeId(query.type.toUpperCase());
-  if (type === undefined) throw new EditError({ en: `Unknown record type “${String(query.type)}”`, ru: `Неизвестный тип записи «${String(query.type)}»`, zh: `未知的记录类型 “${String(query.type)}”` });
+  if (type === undefined) throw new EditError({ en: `Unknown record type “${String(query.type)}”`, es: `Tipo de registro desconocido «${String(query.type)}»`, ru: `Неизвестный тип записи «${String(query.type)}»`, zh: `未知的记录类型 “${String(query.type)}”` });
   const text = query.text?.trim().toLowerCase();
   const out: GameRecord[] = [];
   for (const sid of query.ids ?? ctx.allStringIds()) {
@@ -104,18 +104,18 @@ export function bulkSelect(ctx: ModContext, query: BulkQuery): GameRecord[] {
 /** Regular expression for replacement (always global). */
 function pattern(op: BulkOperation): RegExp {
   const find = op.find ?? '';
-  if (find === '') throw new EditError({ en: 'Text replace: give the text to find', ru: 'Замена текста: укажите, что искать', zh: '替换文本：请指定要查找的内容' });
+  if (find === '') throw new EditError({ en: 'Text replace: give the text to find', ru: 'Замена текста: укажите, что искать', zh: '替换文本：请指定要查找的内容', es: 'Reemplazo de texto: indica el texto que hay que buscar' });
   const flags = `g${op.caseSensitive ? '' : 'i'}u`;
   try {
     return new RegExp(op.regex ? find : find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), flags);
   } catch (e) {
-    throw new EditError({ en: `Invalid regular expression “${find}”: ${(e as Error).message}`, ru: `Неверное регулярное выражение «${find}»: ${(e as Error).message}`, zh: `无效的正则表达式 “${find}”：${(e as Error).message}` });
+    throw new EditError({ en: `Invalid regular expression “${find}”: ${(e as Error).message}`, es: `Expresión regular no válida «${find}»: ${(e as Error).message}`, ru: `Неверное регулярное выражение «${find}»: ${(e as Error).message}`, zh: `无效的正则表达式 “${find}”：${(e as Error).message}` });
   }
 }
 
 function number(text: string, what: UiText): number {
   const n = Number(text.trim().replace('−', '-').replace(',', '.'));
-  if (text.trim() === '' || !Number.isFinite(n)) throw new EditError({ en: `${what.en}: a number is needed, not “${text}”`, ru: `${what.ru ?? what.en}: нужно число, а не «${text}»`, zh: `${what.zh ?? what.en}：需要数字，而不是 “${text}”` });
+  if (text.trim() === '' || !Number.isFinite(n)) throw new EditError({ en: `${what.en}: a number is needed, not “${text}”`, es: `${what.en}: se necesita un número, no «${text}»`, ru: `${what.ru ?? what.en}: нужно число, а не «${text}»`, zh: `${what.zh ?? what.en}：需要数字，而不是 “${text}”` });
   return n;
 }
 
@@ -160,6 +160,17 @@ const BULK_WORDS: Record<string, BulkWords> = {
     moreSkips: (n) => `… ${n} more skipped`,
     total: (m, c, s) => `records matched ${m}, will change ${c}, skipped ${s}`,
   },
+  es: {
+    noField: (k) => `no hay campo «${k}»`,
+    notText: (k) => `«${k}» no es texto`,
+    notNumber: (k) => `«${k}» no es un número`,
+    noValue: (k) => `«${k}» no tiene valor`,
+    noRefList: (c) => `no hay lista de referencias «${c}»`,
+    moreChanges: (n) => `… ${n} cambios más (--limit 0: todos)`,
+    skip: (s, n, w) => `omitido ${s} «${n}»: ${w}`,
+    moreSkips: (n) => `… ${n} omitidos más`,
+    total: (m, c, s) => `registros coincidentes ${m}, cambiarán ${c}, omitidos ${s}`,
+  },
   ru: {
     noField: (k) => `нет поля «${k}»`,
     notText: (k) => `«${k}» — не текст`,
@@ -199,14 +210,14 @@ export function bulkLabel(typeName: string, op: BulkOperation, count: number): s
  */
 export function previewBulk(ctx: ModContext, query: BulkQuery, op: BulkOperation, lang = 'en'): BulkPreview {
   const w = bulkWords(lang);
-  if (!BULK_KINDS.includes(op.kind)) throw new EditError({ en: `Unknown operation «${op.kind as string}»: ${BULK_KINDS.join(', ')}`, ru: `Неизвестная операция «${op.kind as string}»: ${BULK_KINDS.join(', ')}`, zh: `未知操作 «${op.kind as string}»：${BULK_KINDS.join(', ')}` });
+  if (!BULK_KINDS.includes(op.kind)) throw new EditError({ en: `Unknown operation «${op.kind as string}»: ${BULK_KINDS.join(', ')}`, es: `Operación desconocida «${op.kind as string}»: ${BULK_KINDS.join(', ')}`, ru: `Неизвестная операция «${op.kind as string}»: ${BULK_KINDS.join(', ')}`, zh: `未知操作 «${op.kind as string}»：${BULK_KINDS.join(', ')}` });
   const key = op.field.trim();
-  if (key === '') throw new EditError({ en: 'Choose a field', ru: 'Укажите поле', zh: '请指定字段' });
+  if (key === '') throw new EditError({ en: 'Choose a field', ru: 'Укажите поле', zh: '请指定字段', es: 'Elige un campo' });
   const recs = bulkSelect(ctx, query);
   const typeName = typeof query.type === 'number' ? ctx.typeName(query.type) : query.type.toUpperCase();
   if (op.kind === 'refAdd' || op.kind === 'refRemove') return previewRefs(ctx, recs, typeName, op, key, lang);
   const re = op.kind === 'replace' ? pattern(op) : undefined;
-  const factor = op.kind === 'mul' || op.kind === 'add' ? number(op.value, op.kind === 'mul' ? { en: 'Multiply by', ru: 'Умножить на', zh: '乘以' } : { en: 'Add', ru: 'Прибавить', zh: '加上' }) : 0;
+  const factor = op.kind === 'mul' || op.kind === 'add' ? number(op.value, op.kind === 'mul' ? { en: 'Multiply by', es: 'Multiplicar por', ru: 'Умножить на', zh: '乘以' } : { en: 'Add', es: 'Sumar', ru: 'Прибавить', zh: '加上' }) : 0;
   const changes: BulkChange[] = [];
   const skipped: BulkSkip[] = [];
   const ops: EditOp[] = [];
@@ -275,12 +286,12 @@ function refText(ctx: ModContext, ref: { target: string; v0: number; v1: number;
 /** Reference target by id or name (English/Russian); ambiguity and absence give a readable error. */
 function refTarget(ctx: ModContext, spec: string): string {
   const text = spec.trim();
-  if (text === '') throw new EditError({ en: 'Give the record to reference (id or name)', ru: 'Укажите, на какую запись ссылка (id или имя)', zh: '请指定引用的记录（ID 或名称）' });
+  if (text === '') throw new EditError({ en: 'Give the record to reference (id or name)', ru: 'Укажите, на какую запись ссылка (id или имя)', zh: '请指定引用的记录（ID 或名称）', es: 'Indica el registro al que hacer referencia (id o nombre)' });
   const hit = lookupRecord(ctx, text);
   if (hit.stringId !== undefined) return hit.stringId;
-  if (hit.candidates.length === 0) throw new EditError({ en: `Record «${text}» not found`, ru: `Запись «${text}» не найдена`, zh: `未找到记录 «${text}»` });
+  if (hit.candidates.length === 0) throw new EditError({ en: `Record «${text}» not found`, es: `No se encontró el registro «${text}»`, ru: `Запись «${text}» не найдена`, zh: `未找到记录 «${text}»` });
   const list = hit.candidates.slice(0, 5).map((c) => `${c.stringId} «${c.localizedName ?? c.name}»`).join(', ');
-  throw new EditError({ en: `«${text}» matches several records (${hit.candidates.length}): ${list}${hit.candidates.length > 5 ? '…' : ''}. Be more precise or give the id`, ru: `«${text}» подходит нескольким записям (${hit.candidates.length}): ${list}${hit.candidates.length > 5 ? '…' : ''}. Укажите точнее или id`, zh: `«${text}» 匹配多条记录（${hit.candidates.length}）：${list}${hit.candidates.length > 5 ? '…' : ''}。请更精确或使用 ID` });
+  throw new EditError({ en: `«${text}» matches several records (${hit.candidates.length}): ${list}${hit.candidates.length > 5 ? '…' : ''}. Be more precise or give the id`, es: `«${text}» coincide con varios registros (${hit.candidates.length}): ${list}${hit.candidates.length > 5 ? '…' : ''}. Sé más preciso o indica el id`, ru: `«${text}» подходит нескольким записям (${hit.candidates.length}): ${list}${hit.candidates.length > 5 ? '…' : ''}. Укажите точнее или id`, zh: `«${text}» 匹配多条记录（${hit.candidates.length}）：${list}${hit.candidates.length > 5 ? '…' : ''}。请更精确或使用 ID` });
 }
 
 /** Add a reference (or update its values) / remove a reference in all matching records. */
@@ -337,7 +348,7 @@ function applyProbe(ctx: ModContext, rec: GameRecord, dict: ScalarDict, key: str
   if (dict === 'ints' && !/^-?\d+$/.test(trimmed)) {
     const def = fieldEnum(ctx.schema, ctx.typeName(rec.type), key, rec);
     const n = def ? parseEnumValue(def, trimmed) : undefined;
-    if (n === undefined) throw new EditError({ en: `«${trimmed}» is not a number${def ? ` nor a value of ${def.name}` : ''}`, ru: `«${trimmed}» — не число${def ? ` и не значение ${def.name}` : ''}`, zh: `«${trimmed}» 不是数字${def ? `，也不是 ${def.name} 的值` : ''}` });
+    if (n === undefined) throw new EditError({ en: `«${trimmed}» is not a number${def ? ` nor a value of ${def.name}` : ''}`, es: `«${trimmed}» no es un número${def ? ` ni un valor de ${def.name}` : ''}`, ru: `«${trimmed}» — не число${def ? ` и не значение ${def.name}` : ''}`, zh: `«${trimmed}» 不是数字${def ? `，也不是 ${def.name} 的值` : ''}` });
     return n;
   }
   if (dict === 'ints' || dict === 'floats' || dict === 'bools') return coerceValue(dict, trimmed.replace(',', '.'), key);

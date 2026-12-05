@@ -32,7 +32,7 @@ test.beforeAll(() => {
 
 function baseEnv(userData: string): Record<string, string> {
   const env: Record<string, string> = {};
-  for (const [k, v] of Object.entries(process.env)) if (v !== undefined && !['ELECTRON_RUN_AS_NODE', 'ELECTRON_RENDERER_URL', 'KEDIT_FAKE_STEAM'].includes(k)) env[k] = v;
+  for (const [k, v] of Object.entries(process.env)) if (v !== undefined && !['ELECTRON_RUN_AS_NODE', 'ELECTRON_RENDERER_URL', 'KEDIT_FAKE_STEAM', 'CHROME_CRASHPAD_PIPE_NAME'].includes(k)) env[k] = v;
   env['KEDIT_USER_DATA'] = userData;
   env['KEDIT_LIVE_FILE'] = join(userData, 'live.json');
   return env;
@@ -59,7 +59,7 @@ async function openPanel(page: Page, id: string): Promise<void> {
   await page.getByTestId(`window-panel-${id}`).click();
 }
 
-async function setLang(page: Page, lang: 'en' | 'ru' | 'zh'): Promise<void> {
+async function setLang(page: Page, lang: 'en' | 'ru' | 'zh' | 'es'): Promise<void> {
   await page.getByTestId('lang-current').click();
   await page.getByTestId(`lang-${lang}`).click();
   await expect(page.getByTestId('lang-menu')).toHaveCount(0);
@@ -144,7 +144,7 @@ test('packaged: clean start, game, vanilla, search, World, Diagnostics, Cleanup,
   const { app, page } = await launch(env);
   try {
     const info = await app.evaluate(({ app: a }) => ({ version: a.getVersion(), packaged: a.isPackaged, name: a.getName(), exe: process.execPath, appPath: a.getAppPath() }));
-    expect(info.version).toBe('1.0.0');
+    expect(info.version).toBe('1.1.0');
     expect(info.packaged).toBe(true);
     expect(resolve(info.exe).toLowerCase()).toBe(resolve(EXE).toLowerCase());
     expect(info.appPath.toLowerCase()).toContain(join('resources', 'app').toLowerCase());
@@ -216,6 +216,9 @@ test('packaged: clean start, game, vanilla, search, World, Diagnostics, Cleanup,
     await setLang(page, 'zh');
     await expect(page.getByTestId('lang-current')).toContainText('简体中文');
     await expect(page.getByTestId('save')).toHaveText('保存');
+    await setLang(page, 'es');
+    await expect(page.getByTestId('lang-current')).toContainText('Español');
+    await expect(page.getByTestId('save')).toHaveText('Guardar');
     await setLang(page, 'en');
     await expect(page.getByTestId('save')).toHaveText('Save');
 

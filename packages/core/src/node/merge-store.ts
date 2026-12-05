@@ -64,7 +64,7 @@ export function readMergeSource(path: string): MergeSource {
   } catch (e) {
     const name = basename(path);
     throw new MergeError({
-      en: `Could not read the mod “${name}”: ${errorMessage(e, 'en')}`,
+      en: `Could not read the mod “${name}”: ${errorMessage(e, 'en')}`, es: `No se pudo leer el mod «${name}»: ${errorMessage(e, 'es')}`,
       ru: `Не удалось прочитать мод «${name}»: ${errorMessage(e, 'ru')}`,
       zh: `无法读取模组“${name}”：${errorMessage(e, 'zh')}`,
     });
@@ -72,7 +72,7 @@ export function readMergeSource(path: string): MergeSource {
   if (file.fileType !== FileType.Mod && file.fileType !== FileType.MergeMod) {
     const name = basename(path);
     throw new MergeError({
-      en: `“${name}” is not a mod (.mod / .base): merge takes records only from those.`,
+      en: `“${name}” is not a mod (.mod / .base): merge takes records only from those.`, es: `«${name}» no es un mod (.mod / .base): la fusión solo toma registros de esos archivos.`,
       ru: `«${name}» — не мод (.mod / .base): слияние берёт записи только из них.`,
       zh: `“${name}”不是模组（.mod / .base）：合并只从这类文件中读取记录。`,
     });

@@ -296,7 +296,7 @@ export class WorldIndex {
   }
 }
 
-const ZONE_WORD: UiText = { en: 'zone', ru: 'зона', zh: '区域' };
+const ZONE_WORD: UiText = { en: 'zone', ru: 'зона', zh: '区域', es: 'zona' };
 
 /** Coordinates for humans: `x z` (y is height), with the zone if known, in an interface language. */
 export function formatPosition(position: Vec3, zone?: ZoneCoord, lang = 'en'): string {

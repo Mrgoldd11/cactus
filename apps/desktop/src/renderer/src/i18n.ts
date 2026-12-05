@@ -5,31 +5,33 @@
 import { createContext, useContext } from 'react';
 import { errorMessage } from '@kenshi-editor/core';
 import type { Lang } from '../../shared/api.ts';
-import { backupEn, backupRu } from './i18n-backup.ts';
-import { searchEn, searchRu, searchZh } from './i18n-search.ts';
-import { fixesEn, fixesRu, fixesZh } from './i18n-fixes.ts';
-import { extensionsEn, extensionsRu, extensionsZh } from './i18n-extensions.ts';
-import { mergeEn, mergeRu } from './i18n-merge.ts';
-import { specialEn, specialRu } from './i18n-special.ts';
-import { publishEn, publishRu, publishZh } from './i18n-publish.ts';
-import { raceEn, raceRu, raceZh } from './i18n-race.ts';
-import { animsEn, animsRu, animsZh } from './i18n-anims.ts';
-import { fieldsEn, fieldsRu, fieldsZh } from './i18n-fields.ts';
-import { newRecEn, newRecRu, newRecZh } from './i18n-new-record.ts';
-import { waysEn, waysRu, waysZh } from './i18n-ways.ts';
-import { eventsEn, eventsRu, eventsZh } from './i18n-events.ts';
-import { packageEn, packageRu, packageZh } from './i18n-package.ts';
-import { eventDialogueEn, eventDialogueRu, eventDialogueZh } from './i18n-event-dialogue.ts';
-import { playStripEn, playStripRu, playStripZh } from './i18n-play-strip.ts';
-import { dialogueNodesEn, dialogueNodesRu, dialogueNodesZh } from './i18n-dialogue-nodes.ts';
-import { dialoguePortalsEn, dialoguePortalsRu, dialoguePortalsZh } from './i18n-dialogue-portals.ts';
-import { dialogueTreeEn, dialogueTreeRu, dialogueTreeZh } from './i18n-dialogue-tree.ts';
-import { dialogHelpEn, dialogHelpRu, dialogHelpZh } from './i18n-dialog-help.ts';
-import { linePanelEn, linePanelRu, linePanelZh } from './i18n-line-panel.ts';
-import { g8En, g8Ru, g8Zh } from './i18n-g8.ts';
-import { g9En, g9Ru, g9Zh } from './i18n-g9.ts';
-import { cardEn, cardRu, cardZh } from './i18n-card.ts';
-import { creatureEn, creatureRu, creatureZh } from './i18n-creature.ts';
+import { backupEn, backupRu, backupEs } from './i18n-backup.ts';
+import { depsEn, depsRu, depsZh, depsEs } from './i18n-deps.ts';
+import { searchEn, searchRu, searchZh, searchEs } from './i18n-search.ts';
+import { fixesEn, fixesRu, fixesZh, fixesEs } from './i18n-fixes.ts';
+import { extensionsEn, extensionsRu, extensionsZh, extensionsEs } from './i18n-extensions.ts';
+import { mergeEn, mergeRu, mergeEs } from './i18n-merge.ts';
+import { specialEn, specialRu, specialEs } from './i18n-special.ts';
+import { publishEn, publishRu, publishZh, publishEs } from './i18n-publish.ts';
+import { raceEn, raceRu, raceZh, raceEs } from './i18n-race.ts';
+import { animsEn, animsRu, animsZh, animsEs } from './i18n-anims.ts';
+import { fieldsEn, fieldsRu, fieldsZh, fieldsEs } from './i18n-fields.ts';
+import { newRecEn, newRecRu, newRecZh, newRecEs } from './i18n-new-record.ts';
+import { waysEn, waysRu, waysZh, waysEs } from './i18n-ways.ts';
+import { eventsEn, eventsRu, eventsZh, eventsEs } from './i18n-events.ts';
+import { packageEn, packageRu, packageZh, packageEs } from './i18n-package.ts';
+import { eventDialogueEn, eventDialogueRu, eventDialogueZh, eventDialogueEs } from './i18n-event-dialogue.ts';
+import { playStripEn, playStripRu, playStripZh, playStripEs } from './i18n-play-strip.ts';
+import { dialogueNodesEn, dialogueNodesRu, dialogueNodesZh, dialogueNodesEs } from './i18n-dialogue-nodes.ts';
+import { dialoguePortalsEn, dialoguePortalsRu, dialoguePortalsZh, dialoguePortalsEs } from './i18n-dialogue-portals.ts';
+import { dialogueTreeEn, dialogueTreeRu, dialogueTreeZh, dialogueTreeEs } from './i18n-dialogue-tree.ts';
+import { dialogHelpEn, dialogHelpRu, dialogHelpZh, dialogHelpEs } from './i18n-dialog-help.ts';
+import { linePanelEn, linePanelRu, linePanelZh, linePanelEs } from './i18n-line-panel.ts';
+import { g8En, g8Ru, g8Zh, g8Es } from './i18n-g8.ts';
+import { g9En, g9Ru, g9Zh, g9Es } from './i18n-g9.ts';
+import { cardEn, cardRu, cardZh, cardEs } from './i18n-card.ts';
+import { creatureEn, creatureRu, creatureZh, creatureEs } from './i18n-creature.ts';
+import { esMain } from './i18n-es-main.ts';
 import { zh1 } from './i18n-zh-1.ts';
 import { zh2 } from './i18n-zh-2.ts';
 import { specialZh } from './i18n-zh-special.ts';
@@ -655,6 +657,7 @@ const en = {
   ...linePanelEn,
   ...g8En,
   ...g9En,
+  ...depsEn,
 };
 
 export type Strings = typeof en;
@@ -1270,11 +1273,42 @@ const ru: Strings = {
   ...linePanelRu,
   ...g8Ru,
   ...g9Ru,
+  ...depsRu,
 };
 
-const zh: Strings = { ...zh1, ...zh2, ...specialZh, ...mergeZh, ...backupZh, ...extensionsZh, ...searchZh, ...fixesZh, ...publishZh, ...raceZh, ...animsZh, ...fieldsZh, ...newRecZh, ...waysZh, ...cardZh, ...creatureZh, ...eventsZh, ...packageZh, ...eventDialogueZh, ...playStripZh, ...dialogueNodesZh, ...dialoguePortalsZh, ...dialogueTreeZh, ...dialogHelpZh, ...linePanelZh, ...g8Zh, ...g9Zh };
+const zh: Strings = { ...zh1, ...zh2, ...specialZh, ...mergeZh, ...backupZh, ...extensionsZh, ...searchZh, ...fixesZh, ...publishZh, ...raceZh, ...animsZh, ...fieldsZh, ...newRecZh, ...waysZh, ...cardZh, ...creatureZh, ...eventsZh, ...packageZh, ...eventDialogueZh, ...playStripZh, ...dialogueNodesZh, ...dialoguePortalsZh, ...dialogueTreeZh, ...dialogHelpZh, ...linePanelZh, ...g8Zh, ...g9Zh, ...depsZh };
 
-export const STRINGS: Record<Lang, Strings> = { en, ru, zh };
+const es: Strings = {
+  ...esMain,
+  ...specialEs,
+  ...mergeEs,
+  ...backupEs,
+  ...searchEs,
+  ...extensionsEs,
+  ...fixesEs,
+  ...publishEs,
+  ...raceEs,
+  ...animsEs,
+  ...fieldsEs,
+  ...newRecEs,
+  ...waysEs,
+  ...cardEs,
+  ...creatureEs,
+  ...eventsEs,
+  ...packageEs,
+  ...eventDialogueEs,
+  ...playStripEs,
+  ...dialogueNodesEs,
+  ...dialoguePortalsEs,
+  ...dialogueTreeEs,
+  ...dialogHelpEs,
+  ...linePanelEs,
+  ...g8Es,
+  ...g9Es,
+  ...depsEs,
+};
+
+export const STRINGS: Record<Lang, Strings> = { en, ru, zh, es };
 
 /** Language by string set: for panel titles that get only `Strings` in `title(t)`. */
 export function langOf(t: Strings): Lang {

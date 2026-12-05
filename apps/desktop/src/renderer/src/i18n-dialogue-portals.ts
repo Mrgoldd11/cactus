@@ -54,6 +54,20 @@ const tipsZh: Kinds = {
   'unlock but keep me': 'unlock but keep me：那个对话被解锁，含此台词的对话保持开启。',
   locks: 'locks：那个对话被锁定——在被解锁前游戏不会选择它。',
 };
+const kindsEs: Kinds = {
+  interrupt: 'toma la palabra',
+  'crowd trigger': 'llama al grupo',
+  unlocks: 'desbloquea',
+  'unlock but keep me': 'desbloquea, sigue abierto',
+  locks: 'bloquea',
+};
+const tipsEs: Kinds = {
+  interrupt: 'interrupt: la conversación salta a ese diálogo de inmediato.',
+  'crowd trigger': 'crowd trigger: los demás miembros del escuadrón empiezan ese diálogo (el número es el % del escuadrón).',
+  unlocks: 'unlocks: ese diálogo se abre (el juego puede elegirlo) y el diálogo con esta línea se bloquea.',
+  'unlock but keep me': 'unlock but keep me: ese diálogo se abre y el diálogo con esta línea sigue abierto.',
+  locks: 'locks: ese diálogo se bloquea: el juego deja de elegirlo hasta que algo lo desbloquee.',
+};
 
 export const dialoguePortalsEn = {
   dpEntry: 'ENTRY',
@@ -125,4 +139,28 @@ export const dialoguePortalsZh: typeof dialoguePortalsEn = {
   pkNobodyUnlocksTip: '已锁定，且没有对话解锁它：游戏永远不会选择它。',
   pkUnlocks: '→ 解锁',
   pkUnlocksTip: (names: string): string => `解锁：${names}`,
+};
+
+export const dialoguePortalsEs: typeof dialoguePortalsEn = {
+  dpEntry: 'ENTRADA',
+  dpEntrySub: 'desde otro diálogo',
+  dpExit: 'SALIDA',
+  dpExitSub: 'hacia otro diálogo',
+  dpKind: (k) => kindsEs[k] ?? k,
+  dpKindTip: (k) => tipsEs[k] ?? k,
+  dpCrowd: (pct) => `${pct}%`,
+  dpOpen: 'abrir ↗',
+  dpOpenTip: (name) => `Abrir «${name}» en el grafo`,
+  dpLineTip: (sid) => `Línea ${sid}`,
+  dpMoreLines: (n) => `+ ${n} línea${n === 1 ? '' : 's'} más`,
+  dpMorePortals: (n) => `${n} diálogo${n === 1 ? '' : 's'} más`,
+  dpMorePortalsTip: 'No caben todos los diálogos vinculados: aparecen en el panel «Línea» de cada línea.',
+  dpSpoken: (when) => `se dice: ${when}`,
+  pkLockedTip: 'Bloqueado (locked): el juego no lo elige hasta que otro diálogo lo desbloquee.',
+  pkUnlockedBy: '← desbloqueado por',
+  pkUnlockedByTip: (names) => `Bloqueado. Desbloqueado por: ${names}`,
+  pkNobodyUnlocks: '← nadie lo desbloquea',
+  pkNobodyUnlocksTip: 'Bloqueado y ningún diálogo lo desbloquea: el juego nunca lo elegirá.',
+  pkUnlocks: '→ desbloquea',
+  pkUnlocksTip: (names) => `Desbloquea: ${names}`,
 };

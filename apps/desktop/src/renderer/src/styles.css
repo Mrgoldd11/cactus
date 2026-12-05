@@ -2753,6 +2753,73 @@ button.lp-pick-item.sel {
   color: var(--muted);
 }
 
+/* «Mods» panel: dependency check and safe sorting of the draft load order. */
+.deps-block {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 42%;
+  overflow: auto;
+  padding: 6px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.deps-summary {
+  font-weight: 600;
+  white-space: normal;
+}
+.deps-summary.ok {
+  color: var(--new);
+}
+.deps-summary.bad {
+  color: var(--error);
+}
+.deps-summary.warn {
+  color: var(--changed);
+}
+.deps-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.deps-list li {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.deps-issue {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.deps-mark {
+  flex: none;
+  font-weight: 700;
+}
+.deps-list li.error .deps-mark {
+  color: var(--error);
+}
+.deps-list li.warning .deps-mark {
+  color: var(--changed);
+}
+.deps-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+.deps-applied {
+  color: var(--new);
+  white-space: normal;
+}
+tr.deps-hit td {
+  background: var(--sel);
+}
+
 /* «Mods» panel: load order (dragging rows, ▲▼). */
 .mod-order {
   white-space: nowrap;

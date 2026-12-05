@@ -115,7 +115,38 @@ const zh: ModelStrings = {
   partial: (path: string, clips: number, bones: string): string =>
     `${path} 中有 ${clips} 个动画会移动模型骨骼中没有的骨骼（${bones}）：这些骨骼保持不动`,
 };
-export const MODEL_STRINGS: Record<Lang, ModelStrings> = { en, ru, zh };
+const es: ModelStrings = {
+  panel: 'Modelo',
+  hint: 'Modelo 3D del registro seleccionado, de los archivos del juego',
+  none: 'Selecciona un arma, una armadura, un edificio o un objeto.',
+  noModel: 'Este registro no tiene modelo 3D.',
+  loading: 'Cargando el modelo…',
+  failed: 'No se pudo leer el modelo',
+  missing: 'No está en la carpeta del juego',
+  triangles: 'triángulos',
+  parts: 'partes',
+  frame: 'Ajustar (F)',
+  front: 'Frente (1)',
+  right: 'Derecha (3)',
+  top: 'Arriba (7)',
+  wire: 'Alambre (W)',
+  interior: 'Interior',
+  icon: 'Guardar icono…',
+  iconSaved: 'Icono guardado',
+  help: 'Botón izquierdo: girar; central/derecho: desplazar; rueda: acercar',
+  clip: 'Animación',
+  bindPose: 'Pose base',
+  play: 'Reproducir',
+  pause: 'Pausa',
+  bones: 'Huesos',
+  female: 'Cuerpo femenino',
+  sec: 's',
+  unreadable: (path: string): string => `No es un esqueleto legible: ${path}`,
+  misfit: (path: string, n: number): string => `El modelo está vinculado a ${n} huesos que no están en ${path}: esos vértices no se mueven`,
+  partial: (path: string, clips: number, bones: string): string =>
+    `${clips} clips de ${path} mueven huesos que no tiene el esqueleto del modelo (${bones}): esos huesos no se mueven`,
+};
+export const MODEL_STRINGS: Record<Lang, ModelStrings> = { en, ru, zh, es };
 
 /** Record types that can have a model in the game. */
 const MODEL_TYPES = [

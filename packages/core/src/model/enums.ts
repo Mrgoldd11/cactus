@@ -87,7 +87,7 @@ export function packageRefEvents(ref: Pick<Reference, 'v0' | 'v1' | 'v2'>): numb
 }
 
 /** "Not in" of an unknown enum value, per interface language. */
-const NOT_IN: Record<string, string> = { en: 'not in', ru: 'нет в', zh: '不在' };
+const NOT_IN: Record<string, string> = { en: 'not in', ru: 'нет в', zh: '不在', es: 'no está en' };
 
 /** Enum of package dialogue events (`DIALOGUE_PACKAGE.dialogs` v0..v2). */
 export const EVENT_ENUM = 'EventTriggerEnum';
@@ -169,6 +169,7 @@ const ACTION_WORDS: Record<string, { action: string; condition: string }> = {
   en: { action: 'action', condition: 'condition' },
   ru: { action: 'действие', condition: 'условие' },
   zh: { action: '动作', condition: '条件' },
+  es: { action: 'acción', condition: 'condición' },
 };
 
 /**

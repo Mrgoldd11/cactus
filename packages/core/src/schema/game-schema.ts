@@ -122,7 +122,7 @@ function resolveItemTypes(parts: readonly SchemaPart[], warn: (part: SchemaPart,
       warn(part, d.line, warnText(
         `${where}: a record type number must be a non-negative integer; ignored`,
         `${where}: номер типа записи должен быть неотрицательным целым; пропущено`,
-        `${where}：记录类型编号必须是非负整数；已忽略`,
+        `${where}：记录类型编号必须是非负整数；已忽略`, `${where}: el número de tipo de registro debe ser un entero no negativo; se ignora`,
       ));
       return;
     }
@@ -132,7 +132,7 @@ function resolveItemTypes(parts: readonly SchemaPart[], warn: (part: SchemaPart,
         warn(part, d.line, warnText(
           `${where}: ${d.name} is a built-in record type with number ${id}; ignored`,
           `${where}: ${d.name} — встроенный тип записи с номером ${id}; пропущено`,
-          `${where}：${d.name} 是内置记录类型，编号为 ${id}；已忽略`,
+          `${where}：${d.name} 是内置记录类型，编号为 ${id}；已忽略`, `${where}: ${d.name} es un tipo de registro integrado con el número ${id}; se ignora`,
         ));
       }
       return;
@@ -142,7 +142,7 @@ function resolveItemTypes(parts: readonly SchemaPart[], warn: (part: SchemaPart,
       warn(part, d.line, warnText(
         `${where}: number ${String(d.value)} is the built-in record type ${builtin}; ignored`,
         `${where}: номер ${String(d.value)} занят встроенным типом записи ${builtin}; пропущено`,
-        `${where}：编号 ${String(d.value)} 属于内置记录类型 ${builtin}；已忽略`,
+        `${where}：编号 ${String(d.value)} 属于内置记录类型 ${builtin}；已忽略`, `${where}: el número ${String(d.value)} es el tipo de registro integrado ${builtin}; se ignora`,
       ));
       return;
     }
@@ -151,7 +151,7 @@ function resolveItemTypes(parts: readonly SchemaPart[], warn: (part: SchemaPart,
       warn(part, d.line, warnText(
         `${where}: ${d.name} was already declared with number ${String(oldValue)}; the last declaration wins`,
         `${where}: ${d.name} уже объявлен с номером ${String(oldValue)}; действует последнее объявление`,
-        `${where}：${d.name} 已声明为编号 ${String(oldValue)}；以最后一次声明为准`,
+        `${where}：${d.name} 已声明为编号 ${String(oldValue)}；以最后一次声明为准`, `${where}: ${d.name} ya se declaró con el número ${String(oldValue)}; prevalece la última declaración`,
       ));
       if (extra.get(oldValue) === d.name) extra.delete(oldValue);
     }
@@ -160,7 +160,7 @@ function resolveItemTypes(parts: readonly SchemaPart[], warn: (part: SchemaPart,
       warn(part, d.line, warnText(
         `${where}: number ${String(d.value)} is also used by ${oldName}; records with this number are shown as ${d.name}`,
         `${where}: номер ${String(d.value)} уже есть у ${oldName}; записи с этим номером показаны как ${d.name}`,
-        `${where}：编号 ${String(d.value)} 也被 ${oldName} 使用；该编号的记录显示为 ${d.name}`,
+        `${where}：编号 ${String(d.value)} 也被 ${oldName} 使用；该编号的记录显示为 ${d.name}`, `${where}: el número ${String(d.value)} también lo usa ${oldName}; los registros con este número se muestran como ${d.name}`,
       ));
     }
     extra.set(d.value, d.name);
@@ -213,7 +213,7 @@ export function buildGameSchemaFromParts(parts: readonly SchemaPart[], preWarnin
     return warnText(
       `record type ${name} has no number: add ${line} to this file (as a "//" comment if a DLL plugin registers the type in FCS Extended)`,
       `у типа записи ${name} нет номера: добавьте в этот файл ${line} (комментарием "//", если тип регистрирует DLL-плагин FCS Extended)`,
-      `记录类型 ${name} 没有编号：请在此文件中添加 ${line}（如果该类型由 FCS Extended 的 DLL 插件注册，则写成 "//" 注释）`,
+      `记录类型 ${name} 没有编号：请在此文件中添加 ${line}（如果该类型由 FCS Extended 的 DLL 插件注册，则写成 "//" 注释）`, `el tipo de registro ${name} no tiene número: añade ${line} a este archivo (como comentario "//" si un complemento DLL registra el tipo en FCS Extended)`,
     );
   };
 
@@ -228,7 +228,7 @@ export function buildGameSchemaFromParts(parts: readonly SchemaPart[], preWarnin
     const ext = part.extension;
     for (const section of part.def?.sections ?? []) {
       for (const typeName of section.types) {
-        if (!knownType(typeName)) warn(part, section.line, ext === undefined ? warnText(`unknown record type ${typeName}`, `неизвестный тип записи ${typeName}`, `未知记录类型 ${typeName}`) : unknownTypeHelp(typeName));
+        if (!knownType(typeName)) warn(part, section.line, ext === undefined ? warnText(`unknown record type ${typeName}`, `неизвестный тип записи ${typeName}`, `未知记录类型 ${typeName}`, `tipo de registro desconocido ${typeName}`) : unknownTypeHelp(typeName));
         let t = types.get(typeName);
         if (!t) {
           t = { name: typeName, fields: new Map(), conditions: [], owned: [], translate: [], sectionLines: [] };
@@ -249,7 +249,7 @@ export function buildGameSchemaFromParts(parts: readonly SchemaPart[], preWarnin
               warn(part, f.line, warnText(
                 `${at}: duplicate field of another kind (was ${prev.kind} on line ${prev.line})`,
                 `${at}: повтор поля с другим видом (было ${prev.kind} в строке ${prev.line})`,
-                `${at}：重复的字段类型不同（第 ${prev.line} 行为 ${prev.kind}）`,
+                `${at}：重复的字段类型不同（第 ${prev.line} 行为 ${prev.kind}）`, `${at}: campo duplicado de otro tipo (era ${prev.kind} en la línea ${prev.line})`,
               ));
             } else {
               const file = partOf(prev).source;
@@ -257,7 +257,7 @@ export function buildGameSchemaFromParts(parts: readonly SchemaPart[], preWarnin
               warn(part, f.line, warnText(
                 `${at}: the field is already defined as ${prev.kind} (${file}, line ${String(prev.line)}); this definition is ignored`,
                 `${at}: поле уже задано как ${prev.kind} (${file}, строка ${String(prev.line)}); это определение пропущено`,
-                `${at}：该字段已定义为 ${prev.kind}（${file}，第 ${String(prev.line)} 行）；此定义已忽略`,
+                `${at}：该字段已定义为 ${prev.kind}（${file}，第 ${String(prev.line)} 行）；此定义已忽略`, `${at}: el campo ya está definido como ${prev.kind} (${file}, línea ${String(prev.line)}); esta definición se ignora`,
               ));
             }
           }
@@ -309,7 +309,7 @@ export function buildGameSchemaFromParts(parts: readonly SchemaPart[], preWarnin
           warn(part, block.line, warnText(
             `${at}: already defined with number ${String(old.value)}; the number ${String(v.value)} from this file replaces it`,
             `${at}: уже задано с номером ${String(old.value)}; номер ${String(v.value)} из этого файла его заменяет`,
-            `${at}：已定义为编号 ${String(old.value)}；此文件中的编号 ${String(v.value)} 将替换它`,
+            `${at}：已定义为编号 ${String(old.value)}；此文件中的编号 ${String(v.value)} 将替换它`, `${at}: ya está definido con el número ${String(old.value)}; el número ${String(v.value)} de este archivo lo sustituye`,
           ));
           e.values[i] = { ...v, extension: ext };
           continue;
@@ -317,7 +317,7 @@ export function buildGameSchemaFromParts(parts: readonly SchemaPart[], preWarnin
         const clash = e.values.find((x) => x.value === v.value && x.extension !== ext);
         if (clash) {
           const at = `${block.name}.${v.name}=${String(v.value)}`;
-          warn(part, block.line, warnText(`${at}: the number is already used by ${clash.name}`, `${at}: этот номер уже занят ${clash.name}`, `${at}：该编号已被 ${clash.name} 使用`));
+          warn(part, block.line, warnText(`${at}: the number is already used by ${clash.name}`, `${at}: этот номер уже занят ${clash.name}`, `${at}：该编号已被 ${clash.name} 使用`, `${at}: el número ya lo usa ${clash.name}`));
         }
         e.values.push({ ...v, extension: ext });
       }
@@ -328,7 +328,7 @@ export function buildGameSchemaFromParts(parts: readonly SchemaPart[], preWarnin
     warn(at.part, at.line, warnText(
       `enum ${name} has no values: FCS Extended fills an empty block from an enum built into FCS, which Cactus does not know`,
       `в enum ${name} нет значений: FCS Extended заполняет пустой блок из встроенного в FCS enum, которого Cactus не знает`,
-      `enum ${name} 没有值：FCS Extended 会用 FCS 内置的 enum 填充空块，而 Cactus 不知道该 enum`,
+      `enum ${name} 没有值：FCS Extended 会用 FCS 内置的 enum 填充空块，而 Cactus 不知道该 enum`, `el enum ${name} no tiene valores: FCS Extended rellena un bloque vacío con un enum integrado en FCS que Cactus no conoce`,
     ));
   }
   addBuiltinFields(types, enumMap);
@@ -346,33 +346,33 @@ export function buildGameSchemaFromParts(parts: readonly SchemaPart[], preWarnin
           externalEnums.set(f.enumName!, users);
         } else if (!e.values.some((v) => v.name === f.default)) {
           const at = `${t.name}.${f.name}`;
-          warn(partOf(f), f.line, warnText(`${at}: ${f.enumName} has no value ${String(f.default)}`, `${at}: в ${f.enumName} нет значения ${String(f.default)}`, `${at}：${f.enumName} 中没有值 ${String(f.default)}`));
+          warn(partOf(f), f.line, warnText(`${at}: ${f.enumName} has no value ${String(f.default)}`, `${at}: в ${f.enumName} нет значения ${String(f.default)}`, `${at}：${f.enumName} 中没有值 ${String(f.default)}`, `${at}: ${f.enumName} no tiene el valor ${String(f.default)}`));
         }
       }
       if (f.targetType !== undefined && !knownType(f.targetType)) {
         const at = `${t.name}.${f.name}`;
-        warn(partOf(f), f.line, warnText(`${at}: unknown reference type ${f.targetType}`, `${at}: неизвестный тип ссылки ${f.targetType}`, `${at}：未知引用类型 ${f.targetType}`));
+        warn(partOf(f), f.line, warnText(`${at}: unknown reference type ${f.targetType}`, `${at}: неизвестный тип ссылки ${f.targetType}`, `${at}：未知引用类型 ${f.targetType}`, `${at}: tipo de referencia desconocido ${f.targetType}`));
       }
     }
     for (const c of t.conditions) {
-      if (!findField(t, c.field)) warn(partOf(c), c.line, warnText(`${t.name}: condition for the unknown field “${c.field}”`, `${t.name}: условие для неизвестного поля «${c.field}»`, `${t.name}：条件针对未知字段“${c.field}”`));
-      if (!findField(t, c.dependsOn)) warn(partOf(c), c.line, warnText(`${t.name}: condition depends on the unknown field “${c.dependsOn}”`, `${t.name}: условие зависит от неизвестного поля «${c.dependsOn}»`, `${t.name}：条件依赖未知字段“${c.dependsOn}”`));
+      if (!findField(t, c.field)) warn(partOf(c), c.line, warnText(`${t.name}: condition for the unknown field “${c.field}”`, `${t.name}: условие для неизвестного поля «${c.field}»`, `${t.name}：条件针对未知字段“${c.field}”`, `${t.name}: condición para el campo desconocido «${c.field}»`));
+      if (!findField(t, c.dependsOn)) warn(partOf(c), c.line, warnText(`${t.name}: condition depends on the unknown field “${c.dependsOn}”`, `${t.name}: условие зависит от неизвестного поля «${c.dependsOn}»`, `${t.name}：条件依赖未知字段“${c.dependsOn}”`, `${t.name}: la condición depende del campo desconocido «${c.dependsOn}»`));
     }
     for (const o of t.owned) {
       const f = t.fields.get(o);
       if (f?.kind === 'reference') continue;
       const from = ownedFrom.get(`${t.name}\n${o}`);
-      warn(from?.part ?? fallbackDef, from?.line ?? t.sectionLines[0] ?? 0, warnText(`${t.name}: OWNED ${o} is not a reference field`, `${t.name}: OWNED ${o} — не поле-ссылка`, `${t.name}：OWNED ${o} 不是引用字段`));
+      warn(from?.part ?? fallbackDef, from?.line ?? t.sectionLines[0] ?? 0, warnText(`${t.name}: OWNED ${o} is not a reference field`, `${t.name}: OWNED ${o} — не поле-ссылка`, `${t.name}：OWNED ${o} 不是引用字段`, `${t.name}: OWNED ${o} no es un campo de referencia`));
     }
   }
 
   const layoutParts = parts.filter((p) => p.layout !== undefined);
   for (const part of layoutParts) {
     for (const node of walkLayout(part.layout!.roots)) {
-      if (!knownType(node.type)) warn(part, node.line, warnText(`unknown type ${node.type}`, `неизвестный тип ${node.type}`, `未知类型 ${node.type}`));
+      if (!knownType(node.type)) warn(part, node.line, warnText(`unknown type ${node.type}`, `неизвестный тип ${node.type}`, `未知类型 ${node.type}`, `tipo desconocido ${node.type}`));
       const t = types.get(node.type);
       for (const flt of node.filters) {
-        if (t && !findField(t, flt.field)) warn(part, node.line, warnText(`${node.type}: filter by the unknown field “${flt.field}”`, `${node.type}: фильтр по неизвестному полю «${flt.field}»`, `${node.type}：按未知字段“${flt.field}”筛选`));
+        if (t && !findField(t, flt.field)) warn(part, node.line, warnText(`${node.type}: filter by the unknown field “${flt.field}”`, `${node.type}: фильтр по неизвестному полю «${flt.field}»`, `${node.type}：按未知字段“${flt.field}”筛选`, `${node.type}: filtro por el campo desconocido «${flt.field}»`));
       }
     }
   }
@@ -412,7 +412,7 @@ function mergeBuiltinEnums(parsed: ReadonlyMap<string, EnumDef>, warn: (line: nu
         warn(e.line, warnText(
           `${name}: value ${v.name} is not in the FCS enum, numbered by its order in the file`,
           `${name}: значения ${v.name} нет в enum'е FCS — номер по порядку в файле`,
-          `${name}：值 ${v.name} 不在 FCS 的 enum 中，按文件中的顺序编号`,
+          `${name}：值 ${v.name} 不在 FCS 的 enum 中，按文件中的顺序编号`, `${name}: el valor ${v.name} no está en el enum de FCS; se numera por su orden en el archivo`,
         ));
         values.push(v);
       } else values.push({ ...v, value });

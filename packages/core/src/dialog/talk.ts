@@ -42,11 +42,11 @@ export const EVENT_TALK = 1;
 export type TalkVia = 'character' | 'character-package' | 'squad-leader' | 'squad' | 'faction';
 
 export const TALK_VIA_LABELS: Readonly<Record<TalkVia, UiText>> = {
-  character: { en: 'character (dialogue)', ru: 'персонаж (dialogue)', zh: '角色（dialogue）' },
-  'character-package': { en: 'character package', ru: 'пакет персонажа', zh: '角色对话包' },
-  'squad-leader': { en: 'squad leader package', ru: 'пакет лидера отряда', zh: '小队首领对话包' },
-  squad: { en: 'squad package', ru: 'пакет отряда', zh: '小队对话包' },
-  faction: { en: 'faction package', ru: 'пакет фракции', zh: '派系对话包' },
+  character: { en: 'character (dialogue)', ru: 'персонаж (dialogue)', zh: '角色（dialogue）', es: 'personaje (diálogo)' },
+  'character-package': { en: 'character package', ru: 'пакет персонажа', zh: '角色对话包', es: 'paquete del personaje' },
+  'squad-leader': { en: 'squad leader package', ru: 'пакет лидера отряда', zh: '小队首领对话包', es: 'paquete del líder del escuadrón' },
+  squad: { en: 'squad package', ru: 'пакет отряда', zh: '小队对话包', es: 'paquete del escuadrón' },
+  faction: { en: 'faction package', ru: 'пакет фракции', zh: '派系对话包', es: 'paquete de la facción' },
 };
 
 export interface TalkSource {
@@ -128,10 +128,10 @@ export const ACTION_KINDS: Readonly<Record<ActionKind, readonly number[]>> = {
 };
 
 export const ACTION_KIND_LABELS: Readonly<Record<ActionKind, UiText>> = {
-  arrest: { en: 'arrest', ru: 'арест', zh: '逮捕' },
-  attack: { en: 'attack', ru: 'атака', zh: '攻击' },
-  trade: { en: 'trade', ru: 'торговля', zh: '交易' },
-  recruit: { en: 'recruit', ru: 'найм', zh: '招募' },
+  arrest: { en: 'arrest', ru: 'арест', zh: '逮捕', es: 'arresto' },
+  attack: { en: 'attack', ru: 'атака', zh: '攻击', es: 'ataque' },
+  trade: { en: 'trade', ru: 'торговля', zh: '交易', es: 'comercio' },
+  recruit: { en: 'recruit', ru: 'найм', zh: '招募', es: 'reclutamiento' },
 };
 
 const KIND_OF = new Map<number, ActionKind>(Object.entries(ACTION_KINDS).flatMap(([k, vs]) => vs.map((v) => [v, k as ActionKind] as const)));
@@ -208,14 +208,14 @@ export function dialogSortKey(ctx: ModContext, dialog: string): number {
 export type TalkVerdict = 'wins' | 'random' | 'if-conditions' | 'tie' | 'shadowed' | 'locked' | 'empty' | 'missing';
 
 export const TALK_VERDICT_LABELS: Readonly<Record<TalkVerdict, UiText>> = {
-  wins: { en: 'the game picks it', ru: 'выберет игра', zh: '游戏会选择' },
-  random: { en: 'comes up at random', ru: 'выпадет случайно', zh: '随机出现' },
-  'if-conditions': { en: 'fires when conditions are met', ru: 'сработает при условиях', zh: '条件满足时触发' },
-  tie: { en: 'when conditions are met — at random', ru: 'при условиях — случайно', zh: '条件满足时随机' },
-  shadowed: { en: 'will not be said', ru: 'не прозвучит', zh: '不会出现' },
-  locked: { en: 'locked', ru: 'заблокирован (locked)', zh: '已锁定（locked）' },
-  empty: { en: 'no lines', ru: 'без реплик', zh: '没有台词' },
-  missing: { en: 'no record', ru: 'нет записи', zh: '没有记录' },
+  wins: { en: 'the game picks it', ru: 'выберет игра', zh: '游戏会选择', es: 'lo elige el juego' },
+  random: { en: 'comes up at random', ru: 'выпадет случайно', zh: '随机出现', es: 'sale al azar' },
+  'if-conditions': { en: 'fires when conditions are met', ru: 'сработает при условиях', zh: '条件满足时触发', es: 'se activa cuando se cumplen las condiciones' },
+  tie: { en: 'when conditions are met — at random', ru: 'при условиях — случайно', zh: '条件满足时随机', es: 'cuando se cumplen las condiciones, al azar' },
+  shadowed: { en: 'will not be said', ru: 'не прозвучит', zh: '不会出现', es: 'no se dirá' },
+  locked: { en: 'locked', ru: 'заблокирован (locked)', zh: '已锁定（locked）', es: 'bloqueado' },
+  empty: { en: 'no lines', ru: 'без реплик', zh: '没有台词', es: 'sin líneas' },
+  missing: { en: 'no record', ru: 'нет записи', zh: '没有记录', es: 'no existe el registro' },
 };
 
 export interface TalkCandidate {
@@ -345,8 +345,8 @@ const others = (odds: ReadonlyMap<string, number>, me: string): string[] =>
 
 export function simulateTalk(ctx: ModContext, character: string, event = EVENT_TALK, options: TalkOptions = {}): TalkSimulation {
   const c = ctx.get(character);
-  if (!c) throw new UiTextError({ en: `no record ${character}`, ru: `нет записи ${character}`, zh: `没有记录 ${character}` });
-  if (itemTypeName(c.type) !== 'CHARACTER') throw new UiTextError({ en: `${character} is not a character (${itemTypeName(c.type)})`, ru: `${character} — не персонаж (${itemTypeName(c.type)})`, zh: `${character} 不是角色（${itemTypeName(c.type)}）` });
+  if (!c) throw new UiTextError({ en: `no record ${character}`, es: `no existe el registro ${character}`, ru: `нет записи ${character}`, zh: `没有记录 ${character}` });
+  if (itemTypeName(c.type) !== 'CHARACTER') throw new UiTextError({ en: `${character} is not a character (${itemTypeName(c.type)})`, es: `${character} no es un personaje (${itemTypeName(c.type)})`, ru: `${character} — не персонаж (${itemTypeName(c.type)})`, zh: `${character} 不是角色（${itemTypeName(c.type)}）` });
   const sq = options.squads ?? squadIndex(ctx);
   const byDialog = new Map<string, TalkCandidate>();
   for (const s of talkSources(ctx, c, event, sq)) {
@@ -534,6 +534,46 @@ const talkEn: TalkWords = {
   howTitle: 'how the game chooses (from its code):',
 };
 
+const talkEs: TalkWords = {
+  noText: '(sin texto)',
+  variants: (n) => ` (+${n} variantes)`,
+  rules: [
+    'El juego reúne todos los diálogos del personaje para el evento: los propios, los de sus paquetes y los de los paquetes del escuadrón y la facción.',
+    'Descarta los que no encajan ahora: condiciones no cumplidas, probabilidad fallida o diálogo bloqueado.',
+    'De los restantes toma los de mayor puntuación. Si hay varios, elige uno al azar con las mismas probabilidades: la puntuación no da «más posibilidades».',
+    'Puntuación = score bonus más extras: +1 por cada condición, +2 por facción, ciudad, raza, objeto, estado del mundo, etc. Por eso un diálogo con condiciones cumplidas suele superar a uno normal.',
+    'A la puntuación del diálogo se suma la de su primera línea; la primera línea se elige con la misma regla.',
+    'Un matiz: el juego recorre la lista de arriba abajo y no descarta los ya elegidos, así que a veces también entran en el sorteo diálogos con menor puntuación.',
+    'Un diálogo con puntuación inferior a −999 nunca se elige.',
+  ],
+  wins: 'siempre encaja y tiene la puntuación más alta',
+  random: (o, w) => `sin condiciones sale al azar, probabilidad ${o}${w ? `; junto con ${w}` : ''}`,
+  ifConditions: 'cuando se cumplen sus condiciones, el juego lo elige',
+  tie: (o, w) => `cuando se cumplen sus condiciones, al azar, probabilidad ${o}; junto con ${w}`,
+  shadowedBy: (n) => `incluso con sus condiciones cumplidas, el juego elige ${n}`,
+  shadowed: 'el juego no lo elegirá',
+  head: (n, c, e) => `${n} (${c}), evento ${e}`,
+  noDialogs: 'no hay diálogos para este evento',
+  winner: (n) => `resultado: sin ninguna condición, el juego elige «${n}»`,
+  pool: (n, l) => `resultado: sin condiciones, el juego elige uno de ${String(n)} al azar: ${l}`,
+  none: 'resultado: sin condiciones no encaja ningún diálogo; lo que se diga depende de las condiciones',
+  overrideNote: 'los diálogos que «se activan cuando se cumplen las condiciones» anulan este resultado cuando sus condiciones se cumplen',
+  score: (n) => `puntuación ${String(n)}`,
+  withOpening: (n) => `, con la primera línea: hasta ${String(n)}`,
+  always: 'sin condiciones',
+  conditions: 'condiciones',
+  lineConditions: 'condiciones en las líneas',
+  actions: 'acciones',
+  from: 'de dónde',
+  layer: 'capa',
+  opening: (n) => `inicio de la conversación «${n}»:`,
+  chance: 'probabilidad',
+  chanceIf: 'probabilidad si se cumplen las condiciones',
+  player: 'jugador',
+  notChosen: (b) => ` — no se elegirá (${b})`,
+  howTitle: 'cómo elige el juego (según su código):',
+};
+
 const talkRu: TalkWords = {
   noText: '(без текста)',
   variants: (n) => ` (+${n} вариантов)`,
@@ -614,7 +654,7 @@ const talkZh: TalkWords = {
   howTitle: '游戏如何选择（依据其代码）：',
 };
 
-const TALK_WORDS: Readonly<Record<string, TalkWords>> = { en: talkEn, ru: talkRu, zh: talkZh };
+const TALK_WORDS: Readonly<Record<string, TalkWords>> = { en: talkEn, ru: talkRu, zh: talkZh, es: talkEs };
 
 const talkWords = (lang = 'en'): TalkWords => TALK_WORDS[lang] ?? talkEn;
 

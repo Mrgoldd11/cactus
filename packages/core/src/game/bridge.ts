@@ -201,21 +201,21 @@ export type GameErrorCode =
   | 'timeout';
 
 const ERROR_TEXT: Record<GameErrorCode, UiText> = {
-  bad_json: { en: 'the plugin did not understand the request', ru: 'плагин не понял запрос', zh: '插件无法理解该请求' },
-  bad_request: { en: 'invalid request', ru: 'неверный запрос', zh: '无效请求' },
-  unknown_cmd: { en: 'the plugin does not know this command', ru: 'плагин не знает такой команды', zh: '插件不认识这个命令' },
-  bad_args: { en: 'invalid command arguments', ru: 'неверные аргументы команды', zh: '命令参数无效' },
-  not_in_game: { en: 'the game is not in a world (menu or loading)', ru: 'игра не в мире (меню или загрузка)', zh: '游戏不在世界中（菜单或加载中）' },
-  no_selection: { en: 'no character is selected in the game', ru: 'в игре не выбран персонаж', zh: '游戏中没有选中角色' },
-  no_camera: { en: 'the game camera is unavailable', ru: 'камера игры недоступна', zh: '游戏摄像机不可用' },
-  no_world: { en: 'the world is not loaded yet', ru: 'мир ещё не загружен', zh: '世界尚未加载' },
-  no_renderer: { en: 'the game renderer is not ready', ru: 'рендерер игры не готов', zh: '游戏渲染器尚未就绪' },
-  unsupported: { en: 'this game version does not support the command', ru: 'эта версия игры не поддерживает команду', zh: '此游戏版本不支持该命令' },
-  busy: { en: 'the game is busy, try again', ru: 'игра занята, повторите', zh: '游戏正忙，请重试' },
-  nothing_to_resume: { en: 'there is no stopped fly-over to resume', ru: 'нет остановленного облёта, который можно продолжить', zh: '没有可继续的已停止飞越' },
-  crash: { en: 'the command crashed inside the game (the game keeps running)', ru: 'команда упала внутри игры (игра работает)', zh: '命令在游戏内部崩溃（游戏仍在运行）' },
-  no_connection: { en: 'the game is not connected: start Kenshi with RE_Kenshi and the KenshiBridge mod (the plugin is optional, download: https://github.com/Mrgoldd11/Kenshi-Bridge)', ru: 'игра не подключена: запустите Kenshi с RE_Kenshi и модом KenshiBridge (плагин необязателен, скачать: https://github.com/Mrgoldd11/Kenshi-Bridge)', zh: '游戏未连接：请用 RE_Kenshi 和 KenshiBridge 模组启动 Kenshi（插件可选，下载：https://github.com/Mrgoldd11/Kenshi-Bridge）' },
-  timeout: { en: 'the game did not answer', ru: 'игра не ответила', zh: '游戏没有响应' },
+  bad_json: { en: 'the plugin did not understand the request', ru: 'плагин не понял запрос', zh: '插件无法理解该请求', es: 'el complemento no entendió la solicitud' },
+  bad_request: { en: 'invalid request', ru: 'неверный запрос', zh: '无效请求', es: 'solicitud no válida' },
+  unknown_cmd: { en: 'the plugin does not know this command', ru: 'плагин не знает такой команды', zh: '插件不认识这个命令', es: 'el complemento no conoce este comando' },
+  bad_args: { en: 'invalid command arguments', ru: 'неверные аргументы команды', zh: '命令参数无效', es: 'argumentos de comando no válidos' },
+  not_in_game: { en: 'the game is not in a world (menu or loading)', ru: 'игра не в мире (меню или загрузка)', zh: '游戏不在世界中（菜单或加载中）', es: 'el juego no está en un mundo (menú o cargando)' },
+  no_selection: { en: 'no character is selected in the game', ru: 'в игре не выбран персонаж', zh: '游戏中没有选中角色', es: 'no hay ningún personaje seleccionado en el juego' },
+  no_camera: { en: 'the game camera is unavailable', ru: 'камера игры недоступна', zh: '游戏摄像机不可用', es: 'la cámara del juego no está disponible' },
+  no_world: { en: 'the world is not loaded yet', ru: 'мир ещё не загружен', zh: '世界尚未加载', es: 'el mundo aún no está cargado' },
+  no_renderer: { en: 'the game renderer is not ready', ru: 'рендерер игры не готов', zh: '游戏渲染器尚未就绪', es: 'el renderizador del juego no está listo' },
+  unsupported: { en: 'this game version does not support the command', ru: 'эта версия игры не поддерживает команду', zh: '此游戏版本不支持该命令', es: 'esta versión del juego no admite el comando' },
+  busy: { en: 'the game is busy, try again', ru: 'игра занята, повторите', zh: '游戏正忙，请重试', es: 'el juego está ocupado, inténtalo de nuevo' },
+  nothing_to_resume: { en: 'there is no stopped fly-over to resume', ru: 'нет остановленного облёта, который можно продолжить', zh: '没有可继续的已停止飞越', es: 'no hay ningún sobrevuelo detenido que reanudar' },
+  crash: { en: 'the command crashed inside the game (the game keeps running)', ru: 'команда упала внутри игры (игра работает)', zh: '命令在游戏内部崩溃（游戏仍在运行）', es: 'el comando falló dentro del juego (el juego sigue funcionando)' },
+  no_connection: { en: 'the game is not connected: start Kenshi with RE_Kenshi and the KenshiBridge mod (the plugin is optional, download: https://github.com/Mrgoldd11/Kenshi-Bridge)', ru: 'игра не подключена: запустите Kenshi с RE_Kenshi и модом KenshiBridge (плагин необязателен, скачать: https://github.com/Mrgoldd11/Kenshi-Bridge)', zh: '游戏未连接：请用 RE_Kenshi 和 KenshiBridge 模组启动 Kenshi（插件可选，下载：https://github.com/Mrgoldd11/Kenshi-Bridge）', es: 'el juego no está conectado: inicia Kenshi con RE_Kenshi y el mod KenshiBridge (el complemento es opcional, descarga: https://github.com/Mrgoldd11/Kenshi-Bridge)' },
+  timeout: { en: 'the game did not answer', ru: 'игра не ответила', zh: '游戏没有响应', es: 'el juego no respondió' },
 };
 
 /** Readable description of a bridge error code. */

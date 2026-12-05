@@ -32,7 +32,7 @@ export class OgreReader {
   }
 
   need(n: number): void {
-    if (n > this.left) throw new MeshFormatError({ en: `file ends early (${n} bytes needed at ${this.pos}, ${this.left} left)`, ru: `файл обрывается (нужно ${n} байт на ${this.pos}, осталось ${this.left})`, zh: `文件提前结束（在 ${this.pos} 处需要 ${n} 字节，只剩 ${this.left}）` });
+    if (n > this.left) throw new MeshFormatError({ en: `file ends early (${n} bytes needed at ${this.pos}, ${this.left} left)`, es: `el archivo termina antes de tiempo (se necesitan ${n} bytes en ${this.pos}, quedan ${this.left})`, ru: `файл обрывается (нужно ${n} байт на ${this.pos}, осталось ${this.left})`, zh: `文件提前结束（在 ${this.pos} 处需要 ${n} 字节，只剩 ${this.left}）` });
   }
 
   u8(): number {
@@ -84,7 +84,7 @@ export class OgreReader {
   /** String up to `\n` (this is how Ogre writes strings). */
   line(): string {
     const end = this.bytes.indexOf(10, this.pos);
-    if (end < 0) throw new MeshFormatError({ en: `unterminated string at ${this.pos}`, ru: `строка без конца на ${this.pos}`, zh: `${this.pos} 处的字符串没有结尾` });
+    if (end < 0) throw new MeshFormatError({ en: `unterminated string at ${this.pos}`, es: `cadena sin terminar en ${this.pos}`, ru: `строка без конца на ${this.pos}`, zh: `${this.pos} 处的字符串没有结尾` });
     let s = '';
     for (let i = this.pos; i < end; i++) s += String.fromCharCode(this.bytes[i]!);
     this.pos = end + 1;

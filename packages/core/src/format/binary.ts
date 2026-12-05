@@ -2,7 +2,7 @@
 
 import { mapUi, type UiText, UiTextError } from '../ui-text.ts';
 
-const OFFSET: UiText = { en: 'offset', ru: 'смещение', zh: '偏移' };
+const OFFSET: UiText = { en: 'offset', ru: 'смещение', zh: '偏移', es: 'desplazamiento' };
 
 /** What is being read: a technical name (`int`, `vec3`) is the same in every language. */
 export type ReadWhat = string | UiText;
@@ -22,8 +22,8 @@ export class FormatError extends UiTextError {
   }
 }
 
-const STRING: UiText = { en: 'a string', ru: 'строки', zh: '字符串' };
-const BLOCK: UiText = { en: 'a block', ru: 'блока', zh: '数据块' };
+const STRING: UiText = { en: 'a string', ru: 'строки', zh: '字符串', es: 'una cadena' };
+const BLOCK: UiText = { en: 'a block', ru: 'блока', zh: '数据块', es: 'un bloque' };
 
 export class ByteReader {
   readonly bytes: Uint8Array;
@@ -51,7 +51,7 @@ export class ByteReader {
       const t = what(w);
       throw new FormatError(
         {
-          en: `File ends early: ${n} bytes needed for ${t.en}, ${left} left`,
+          en: `File ends early: ${n} bytes needed for ${t.en}, ${left} left`, es: `El archivo termina antes de tiempo: se necesitan ${n} bytes para ${t.en}, quedan ${left}`,
           ru: `Файл обрывается: нужно ${n} байт для ${t.ru ?? t.en}, осталось ${left}`,
           zh: `文件提前结束：读取${t.zh ?? t.en}需要 ${n} 字节，只剩 ${left}`,
         },
@@ -92,7 +92,7 @@ export class ByteReader {
   str(): Uint8Array {
     const start = this.pos;
     const n = this.i32();
-    if (n < 0) throw new FormatError({ en: `Negative string length ${n}`, ru: `Отрицательная длина строки ${n}`, zh: `字符串长度为负：${n}` }, start);
+    if (n < 0) throw new FormatError({ en: `Negative string length ${n}`, es: `Longitud de cadena negativa: ${n}`, ru: `Отрицательная длина строки ${n}`, zh: `字符串长度为负：${n}` }, start);
     this.need(n, STRING);
     const v = this.bytes.slice(this.pos, this.pos + n);
     this.pos += n;
@@ -107,7 +107,7 @@ export class ByteReader {
       const t = what(w);
       throw new FormatError(
         {
-          en: `Implausible element count (${t.en}): ${n}`,
+          en: `Implausible element count (${t.en}): ${n}`, es: `Cantidad de elementos inverosímil (${t.en}): ${n}`,
           ru: `Неправдоподобное число элементов (${t.ru ?? t.en}): ${n}`,
           zh: `元素数量不合理（${t.zh ?? t.en}）：${n}`,
         },

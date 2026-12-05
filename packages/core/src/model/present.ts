@@ -86,7 +86,26 @@ const ZH: PresentWords = {
   next: (o) => `；下一页 offset=${o}`,
 };
 
-const PRESENT_WORDS: Record<string, PresentWords> = { en: EN, ru: RU, zh: ZH };
+const ES: PresentWords = {
+  deleted: '<eliminado>',
+  missing: '<inexistente>',
+  remove: 'quitar',
+  layers: 'capas',
+  deletedIn: (l) => `eliminado en ${l}`,
+  hidden: 'oculto',
+  more: (n) => `… ${n} más`,
+  name: 'nombre',
+  type: 'tipo',
+  flags: 'indicadores',
+  was: 'antes',
+  order: (n) => `orden de ${n} referencias cambiado`,
+  header: 'encabezado',
+  nothingFound: 'no se encontró nada',
+  shown: (a, b, t) => `mostrados ${a}–${b} de ${t}`,
+  next: (o) => `; siguiente offset=${o}`,
+};
+
+const PRESENT_WORDS: Record<string, PresentWords> = { en: EN, ru: RU, zh: ZH, es: ES };
 const words = (lang: string): PresentWords => PRESENT_WORDS[lang] ?? EN;
 
 /** Shortest float32 notation that reads back as the same number. */

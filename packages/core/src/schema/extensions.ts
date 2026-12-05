@@ -239,12 +239,12 @@ export function applyExtensionLayers(base: SchemaBase, layers: readonly Extensio
             ? warnText(
                 `patch target "${file.target}" differs from "${near}" in letter case: FCS Extended compares names exactly and never applies this patch`,
                 `цель патча "${file.target}" отличается от "${near}" регистром букв: FCS Extended сравнивает имена точно и этот патч не применит`,
-                `补丁目标 "${file.target}" 与 "${near}" 的大小写不同：FCS Extended 精确比较名称，永远不会应用此补丁`,
+                `补丁目标 "${file.target}" 与 "${near}" 的大小写不同：FCS Extended 精确比较名称，永远不会应用此补丁`, `el destino del parche "${file.target}" difiere de "${near}" en mayúsculas y minúsculas: FCS Extended compara los nombres exactamente y nunca aplica este parche`,
               )
             : warnText(
                 `patch target "${file.target}" is not a schema file; Cactus does not use this patch`,
                 `цель патча "${file.target}" — не файл схемы; Cactus этот патч не использует`,
-                `补丁目标 "${file.target}" 不是架构文件；Cactus 不使用此补丁`,
+                `补丁目标 "${file.target}" 不是架构文件；Cactus 不使用此补丁`, `el destino del parche "${file.target}" no es un archivo de esquema; Cactus no usa este parche`,
               ),
         );
         continue;
@@ -256,7 +256,7 @@ export function applyExtensionLayers(base: SchemaBase, layers: readonly Extensio
           warnText(
             'lines after the first empty line are never read (FCS Extended stops at an empty line)',
             'строки после первой пустой строки не читаются (FCS Extended останавливается на пустой строке)',
-            '第一个空行之后的行不会被读取（FCS Extended 在空行处停止）',
+            '第一个空行之后的行不会被读取（FCS Extended 在空行处停止）', 'las líneas después de la primera línea vacía nunca se leen (FCS Extended se detiene en una línea vacía)',
           ),
         );
       }
@@ -268,7 +268,7 @@ export function applyExtensionLayers(base: SchemaBase, layers: readonly Extensio
             warnText(
               `the regular expression cannot be used in Cactus (${compiled.reason}); this patch is skipped`,
               `регулярное выражение нельзя использовать в Cactus (${compiled.reason}); патч пропущен`,
-              `该正则表达式无法在 Cactus 中使用（${compiled.reason}）；已跳过此补丁`,
+              `该正则表达式无法在 Cactus 中使用（${compiled.reason}）；已跳过此补丁`, `la expresión regular no se puede usar en Cactus (${compiled.reason}); este parche se omite`,
             ),
             rule.pattern,
           );
@@ -325,7 +325,7 @@ export function applyExtensionLayers(base: SchemaBase, layers: readonly Extensio
         ...warnTexts(
           `the patch matched nothing in ${p.file.target}`,
           `патч ничего не нашёл в ${p.file.target}`,
-          `补丁在 ${p.file.target} 中没有匹配到任何内容`,
+          `补丁在 ${p.file.target} 中没有匹配到任何内容`, `el parche no encontró nada en ${p.file.target}`,
         ),
         text: p.rule.pattern,
       });

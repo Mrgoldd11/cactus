@@ -98,21 +98,21 @@ export function skeletonFitText(fit: SkeletonFit): UiText[] {
   const out: UiText[] = [];
   if (fit.common === 0)
     out.push({
-      en: 'Not a single bone of the file is in the race skeleton: this file is for another skeleton.',
+      en: 'Not a single bone of the file is in the race skeleton: this file is for another skeleton.', es: 'Ningún hueso del archivo está en el esqueleto de la raza: este archivo es de otro esqueleto.',
       ru: 'Ни одной кости файла нет в скелете расы: этот файл сделан для другого скелета.',
       zh: '文件中没有一根骨骼存在于种族骨架中：此文件是为其他骨架制作的。',
     });
   if (fit.hierarchy.length > 0) {
     const h = fit.hierarchy.map((x) => `${x.bone} (${x.fileParent ?? '—'} ≠ ${x.raceParent ?? '—'})`);
     out.push({
-      en: `Bones hang on other bones than in the race skeleton: ${list(h)}. The game refuses such a file and is likely to crash.`,
+      en: `Bones hang on other bones than in the race skeleton: ${list(h)}. The game refuses such a file and is likely to crash.`, es: `Los huesos cuelgan de otros huesos que en el esqueleto de la raza: ${list(h)}. El juego rechaza un archivo así y es probable que falle.`,
       ru: `Кости висят не на тех костях, что в скелете расы: ${list(h)}. Игра такой файл не принимает и, скорее всего, упадёт.`,
       zh: `骨骼的父骨骼与种族骨架不同：${list(h)}。游戏会拒绝此文件，很可能崩溃。`,
     });
   }
   if (fit.animatedExtra.length > 0)
     out.push({
-      en: `The clips move bones the race does not have: ${list(fit.animatedExtra)}. These bones will not move on the body.`,
+      en: `The clips move bones the race does not have: ${list(fit.animatedExtra)}. These bones will not move on the body.`, es: `Los clips mueven huesos que la raza no tiene: ${list(fit.animatedExtra)}. Esos huesos no se moverán en el cuerpo.`,
       ru: `Клипы двигают кости, которых нет у расы: ${list(fit.animatedExtra)}. На теле эти кости двигаться не будут.`,
       zh: `动画移动了种族没有的骨骼：${list(fit.animatedExtra)}。这些骨骼在身体上不会动。`,
     });
@@ -294,14 +294,14 @@ export function addAnimationsLabel(fileName: string, clips: number, races: numbe
 /** Everything the wizard does, as one undo step. */
 export function applyAddAnimations(ctx: ModContext, input: AddAnimationsInput): AddAnimationsResult {
   if (!input.male && !input.female)
-    throw new EditError({ en: 'Choose a skeleton file', ru: 'Выберите файл скелета', zh: '请选择骨骼文件' });
+    throw new EditError({ en: 'Choose a skeleton file', ru: 'Выберите файл скелета', zh: '请选择骨骼文件', es: 'Elige un archivo de esqueleto' });
   for (const r of input.races)
     if (!ctx.get(r) || ctx.typeName(ctx.get(r)!.type) !== 'RACE')
-      throw new EditError({ en: `${r} is not a race`, ru: `${r} — не раса`, zh: `${r} 不是种族` });
+      throw new EditError({ en: `${r} is not a race`, es: `${r} no es una raza`, ru: `${r} — не раса`, zh: `${r} 不是种族` });
   const typeId = ctx.typeId(input.type);
   const fileType = ctx.typeId('ANIMATION_FILE');
   if (typeId === undefined || fileType === undefined)
-    throw new EditError({ en: `Unknown type ${input.type}`, ru: `Неизвестный тип ${input.type}`, zh: `未知类型 ${input.type}` });
+    throw new EditError({ en: `Unknown type ${input.type}`, es: `Tipo desconocido ${input.type}`, ru: `Неизвестный тип ${input.type}`, zh: `未知类型 ${input.type}` });
   const label = addAnimationsLabel(input.fileName.trim() || 'animations', input.clips.length, input.races.length);
   return ctx.transaction(label, () => {
     let file = input.reuseFile;

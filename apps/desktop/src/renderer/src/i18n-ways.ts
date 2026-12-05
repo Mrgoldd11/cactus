@@ -73,3 +73,28 @@ export const waysZh: typeof waysEn = {
   wyPickOther: '选择记录…',
   wyPickOtherTitle: '要复制其列表的记录',
 };
+
+export const waysEs: typeof waysEn = {
+  igLabel: 'En el juego:',
+  igNowhere: '⚠ todavía en ninguna parte',
+  igNowhereTip: 'No se vende, no está en el mundo, nadie lo tiene.',
+  igChecking: 'comprobando…',
+  igMore: (n: number): string => `· ${n} más`,
+  igOpen: 'Dónde está en el juego ▸',
+  igOpenTip: 'Abrir la pestaña «Dónde está en el juego»: lugares y formas de llegar',
+  wyNothing: 'Aún no está en el juego. Formas de llegar:',
+  wyTitle: (n: number): string => `Formas de entrar en el juego (${n})`,
+  wyNone: 'Ningún otro tipo de registro lo lleva al juego.',
+  wyCount: (n: number): string => `registros: ${n}`,
+  wyCountTip: 'Registros que lo llevan al juego de esta forma (definido en su propio campo).',
+  wyCodeTip: (code: string): string => `Campo ${code}`,
+  wyPickTitle: (what: string): string => what.replace(/…$/, ''),
+  wyLikeSample: (name: string): string => `Como el ejemplo «${name}»`,
+  wySamplePaths: (n: number): string => `lugares: ${n}`,
+  wySampleNowhere: 'El ejemplo tampoco está en el juego.',
+  wySampleDone: 'Ya está en todas las listas del ejemplo.',
+  wyAddAll: (n: number): string => `Añadir a todas (${n})`,
+  wyLikeOther: 'Como otro registro:',
+  wyPickOther: 'Elegir un registro…',
+  wyPickOtherTitle: 'Registro cuyas listas copiar',
+};

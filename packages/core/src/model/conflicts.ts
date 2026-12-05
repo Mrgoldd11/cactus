@@ -281,6 +281,7 @@ const CONFLICT_WORDS: Record<string, ConflictWords> = {
   en: { wholeRecord: 'whole record', name: 'name', object: (k) => `object ${k}`, mods: (n, l) => `mods: ${n} (${l})`, vanilla: (v) => ` (vanilla ${v})`, wins: (l) => `wins ${l}`, removes: ' — DELETES the record', creates: ' — creates the record' },
   ru: { wholeRecord: 'запись целиком', name: 'имя', object: (k) => `объект ${k}`, mods: (n, l) => `модов: ${n} (${l})`, vanilla: (v) => ` (ваниль ${v})`, wins: (l) => `победит ${l}`, removes: ' — УДАЛЯЕТ запись', creates: ' — создаёт запись' },
   zh: { wholeRecord: '整条记录', name: '名称', object: (k) => `对象 ${k}`, mods: (n, l) => `Mod：${n}（${l}）`, vanilla: (v) => `（原版 ${v}）`, wins: (l) => `生效：${l}`, removes: ' — 删除该记录', creates: ' — 创建该记录' },
+  es: { wholeRecord: 'registro completo', name: 'nombre', object: (k) => `objeto ${k}`, mods: (n, l) => `mods: ${n} (${l})`, vanilla: (v) => ` (vanilla ${v})`, wins: (l) => `gana ${l}`, removes: ' — ELIMINA el registro', creates: ' — crea el registro' },
 };
 const conflictWords = (lang: string): ConflictWords => CONFLICT_WORDS[lang] ?? CONFLICT_WORDS.en!;
 

@@ -95,7 +95,7 @@ export function encodeText(text: string, encoding: TextEncoding = 'utf-8'): Uint
     if (byte === undefined) {
       const u = `U+${code.toString(16).toUpperCase().padStart(4, '0')}`;
       throw new TextEncodeError({
-        en: `Character ${u} cannot be written in ${encoding}`,
+        en: `Character ${u} cannot be written in ${encoding}`, es: `El carácter ${u} no se puede escribir en ${encoding}`,
         ru: `Символ ${u} нельзя записать в ${encoding}`,
         zh: `字符 ${u} 无法以 ${encoding} 写入`,
       });

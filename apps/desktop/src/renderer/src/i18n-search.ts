@@ -60,3 +60,23 @@ export const searchZh: SearchStrings = {
   searchBadCondition: (err: string): string => `已忽略条件：${err}`,
   searchUnknownKeys: (keys: string): string => `任何类型都没有此字段：${keys} — 此条件找不到任何记录`,
 };
+
+export const searchEs: SearchStrings = {
+  searchHelpTip: 'Sintaxis de búsqueda',
+  searchHelpTitle: 'Búsqueda: palabras y condiciones',
+  searchHelpIntro: 'Las palabras sueltas se buscan en el nombre, la traducción y el id. Las condiciones se separan con «;»',
+  searchHelpOps: '= igual, != distinto, > < >= <= números, : contiene, !: no contiene, ? expresión regular, campo? — el campo está definido',
+  searchHelpKeywords: 'type — tipo de registro, state — new / changed / deleted / base / mod, ref — un registro referenciado (ref>0 — cuántos registros hacen referencia a este)',
+  searchHelpPath: 'lista.campo — a través de referencias: algún registro de la lista coincide. "type" entre comillas — un campo llamado type, no la palabra clave.',
+  searchHelpExamples: 'Ejemplos (haz clic para probar):',
+  searchHelpEx: [
+    ['bandit; type=CHARACTER', 'personajes con «bandit» en el nombre'],
+    ['type=WEAPON; blunt damage multiplier>=0.5', 'armas pesadas: el juego calcula el peso como 40 kg × multiplicador de daño contundente; weight kg solo es el mínimo'],
+    ['state=mod', 'todo lo que el mod añade o cambia'],
+    ['name?^hive soldier', 'nombres por expresión regular'],
+    ['ref=Katana', 'registros que hacen referencia a la Katana'],
+    ['type=SQUAD_TEMPLATE; vendors.weapons:katana', 'tiendas y escuadrones cuyas listas de comercio mencionan la katana directamente (dos niveles de referencias; las tiendas son escuadrones)'],
+  ],
+  searchBadCondition: (err: string): string => `Condición ignorada: ${err}`,
+  searchUnknownKeys: (keys: string): string => `No existe ese campo en ningún tipo: ${keys}; esta condición no encuentra nada`,
+};

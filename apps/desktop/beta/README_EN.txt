@@ -20,6 +20,13 @@ THINGS TO TRY
 - Your own mod: type a name on the start screen -> "New mod" -> edit -> Ctrl+S.
   It is saved to <game folder>\mods\<Name>\; tick it in the Kenshi launcher.
 
+NEW IN 1.1
+- Full Spanish interface; record names come from the game's official es_ES translation.
+- Dependency check and safe load order sorting: missing, disabled or wrongly ordered mods
+  are listed in plain words, and the draft order can be fixed with a preview.
+- Character faces: every race uses its own HEAD texture; skin and fur are matte now, not
+  plastic-shiny.
+
 NEW IN 1.0
 - Dialogue editor: a tree like the FCS (Window -> Tree), the package and events on the
   left, the line panel on the right with conditions in plain words; "Play" under the

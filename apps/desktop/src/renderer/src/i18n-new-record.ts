@@ -52,3 +52,21 @@ export const newRecZh: typeof newRecEn = {
   nwNoCategory: '无分类条件',
   nwUnmet: (conds: string): string => `无法自动设置：${conds}。该记录可能不会显示在此分类中。`,
 };
+
+export const newRecEs: typeof newRecEn = {
+  nwPlain: 'Registro nuevo',
+  nwInCategory: (cat: string): string => `Registro nuevo en «${cat}»`,
+  nwSample: 'Basado en',
+  nwPickSample: 'Elegir un ejemplo',
+  nwSampleTip: 'Elegir otro registro para copiar',
+  nwSampleHint: 'Los campos y las referencias se copian del ejemplo (modelo, icono, precio…). Cámbialos después.',
+  nwWithout: 'Sin ejemplo:',
+  nwEmptyLink: 'registro vacío',
+  nwEmptyTail: '(todos los campos por defecto).',
+  nwEmptyChosen: 'Registro vacío: todos los campos por defecto.',
+  nwUseSample: 'Copiar un ejemplo…',
+  nwWill: 'Será',
+  nwWillCategory: (cat: string): string => `en «${cat}»`,
+  nwNoCategory: 'sin condiciones de categoría',
+  nwUnmet: (conds: string): string => `No se ajusta solo: ${conds}. Puede que el registro no aparezca en esta categoría.`,
+};

@@ -181,6 +181,7 @@ export const LANGS = [
   { code: 'en', name: 'English', locale: 'en-GB' },
   { code: 'ru', name: 'Русский', locale: 'ru-RU', gameLocale: 'ru_RU' },
   { code: 'zh', name: '简体中文', locale: 'zh-CN', gameLocale: 'zh_CN' },
+  { code: 'es', name: 'Español', locale: 'es-ES', gameLocale: 'es_ES' },
 ] as const satisfies readonly LangInfo[];
 
 export type Lang = (typeof LANGS)[number]['code'];

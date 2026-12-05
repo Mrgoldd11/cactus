@@ -192,7 +192,7 @@ export function writeModsCfg(paths: GamePaths, names: readonly string[], options
     if (running.length > 0) {
       const list = running.join(', ');
       throw new UiTextError({
-        en: `Close the game and the launcher (${list}): otherwise they will overwrite mods.cfg`,
+        en: `Close the game and the launcher (${list}): otherwise they will overwrite mods.cfg`, es: `Cierra el juego y el lanzador (${list}): si no, sobrescribirán mods.cfg`,
         ru: `Закройте игру и лаунчер (${list}): иначе они перезапишут mods.cfg`,
         zh: `请关闭游戏和启动器（${list}）：否则它们会覆盖 mods.cfg`,
       });
@@ -287,9 +287,9 @@ export function planModCopy(paths: GamePaths, source: string, options: { name?: 
     plan.warningTexts.push(t);
   };
   let why: UiText | undefined;
-  if (name === '' || BAD_NAME.test(name) || hasControlChar(name) || name.endsWith('.') || name.endsWith(' ')) why = { en: `Bad mod name: “${name}”`, ru: `Плохое имя мода: «${name}»`, zh: `Mod 名称无效：“${name}”` };
-  else if (resolve(dest).toLowerCase() === src.toLowerCase()) why = { en: 'This is the file in mods/ itself — nowhere to copy it; give the copy another name', ru: 'Это и есть файл в mods/ — копировать некуда; дайте копии другое имя', zh: '这就是 mods/ 中的文件本身——无处可复制；请给副本另起名称' };
-  else if (existsSync(dirname(dest))) why = { en: `Folder ${dirname(dest)} already exists — choose another name or delete it yourself`, ru: `Папка ${dirname(dest)} уже есть — выберите другое имя или удалите её сами`, zh: `文件夹 ${dirname(dest)} 已存在——请换个名称或自行删除它` };
+  if (name === '' || BAD_NAME.test(name) || hasControlChar(name) || name.endsWith('.') || name.endsWith(' ')) why = { en: `Bad mod name: “${name}”`, es: `Nombre de mod no válido: «${name}»`, ru: `Плохое имя мода: «${name}»`, zh: `Mod 名称无效：“${name}”` };
+  else if (resolve(dest).toLowerCase() === src.toLowerCase()) why = { en: 'This is the file in mods/ itself — nowhere to copy it; give the copy another name', ru: 'Это и есть файл в mods/ — копировать некуда; дайте копии другое имя', zh: '这就是 mods/ 中的文件本身——无处可复制；请给副本另起名称', es: 'Este es el propio archivo de mods/: no hay dónde copiarlo; dale otro nombre a la copia' };
+  else if (existsSync(dirname(dest))) why = { en: `Folder ${dirname(dest)} already exists — choose another name or delete it yourself`, es: `La carpeta ${dirname(dest)} ya existe: elige otro nombre o bórrala tú mismo`, ru: `Папка ${dirname(dest)} уже есть — выберите другое имя или удалите её сами`, zh: `文件夹 ${dirname(dest)} 已存在——请换个名称或自行删除它` };
   if (why) {
     plan.error = why.en;
     plan.errorText = why;
@@ -298,22 +298,22 @@ export function planModCopy(paths: GamePaths, source: string, options: { name?: 
     warn(
       workshopId !== undefined
         ? {
-            en: 'The copy has the same name and hides the workshop original: the game and the editor will use the file from mods/. Delete the copy folder to get the original back.',
+            en: 'The copy has the same name and hides the workshop original: the game and the editor will use the file from mods/. Delete the copy folder to get the original back.', es: 'La copia tiene el mismo nombre y oculta el original del Taller: el juego y el editor usarán el archivo de mods/. Borra la carpeta de la copia para recuperar el original.',
             ru: 'Копия с тем же именем закроет оригинал из мастерской: игра и редактор возьмут файл из mods/. Чтобы вернуть оригинал, удалите папку копии.',
             zh: '副本与原文件同名并会遮盖创意工坊的原文件：游戏和编辑器将使用 mods/ 中的文件。删除副本文件夹即可恢复原文件。',
           }
-        : { en: 'The copy has the same name and hides the original.', ru: 'Копия с тем же именем закроет оригинал.', zh: '副本与原文件同名并会遮盖原文件。' },
+        : { en: 'The copy has the same name and hides the original.', ru: 'Копия с тем же именем закроет оригинал.', zh: '副本与原文件同名并会遮盖原文件。', es: 'La copia tiene el mismo nombre y oculta el original.' },
     );
   } else if (enabled) {
     warn({
-      en: `The copy has another name: mods.cfg enables the original “${sourceFileName}”; enable the copy separately (and disable the original if the edits should replace it).`,
+      en: `The copy has another name: mods.cfg enables the original “${sourceFileName}”; enable the copy separately (and disable the original if the edits should replace it).`, es: `La copia tiene otro nombre: mods.cfg activa el original «${sourceFileName}»; activa la copia por separado (y desactiva el original si las ediciones deben sustituirlo).`,
       ru: `Копия под другим именем: в mods.cfg включён оригинал «${sourceFileName}», копию надо включить отдельно (и выключить оригинал, если правки должны его заменить).`,
       zh: `副本使用了其他名称：mods.cfg 中启用的是原文件 “${sourceFileName}”，需要单独启用副本（如果修改应替换原文件，请禁用原文件）。`,
     });
   }
   if (workshopId !== undefined) {
     warn({
-      en: "The author may update the mod; the copy stays as it is. Do not upload the copy to the workshop without the author's permission.",
+      en: "The author may update the mod; the copy stays as it is. Do not upload the copy to the workshop without the author's permission.", es: "El autor puede actualizar el mod; la copia se queda como está. No subas la copia al Taller sin el permiso del autor.",
       ru: 'Автор мода может его обновить — копия останется прежней. Не выкладывайте копию в мастерскую без разрешения автора.',
       zh: '作者可能会更新这个 Mod；副本保持不变。未经作者许可，请勿将副本上传到创意工坊。',
     });
@@ -329,7 +329,7 @@ export function copyModForEditing(paths: GamePaths, source: string, options: { n
   const plan = planModCopy(paths, source, options);
   if (plan.error !== undefined) throw new UiTextError(plan.errorText ?? plan.error);
   const bytes = readFileSync(plan.source);
-  if (sha256(bytes) !== plan.origin.sha256) throw new UiTextError({ en: `${plan.source} changed while copying`, ru: `${plan.source} изменился во время копирования`, zh: `${plan.source} 在复制过程中发生了变化` });
+  if (sha256(bytes) !== plan.origin.sha256) throw new UiTextError({ en: `${plan.source} changed while copying`, es: `${plan.source} cambió durante la copia`, ru: `${plan.source} изменился во время копирования`, zh: `${plan.source} 在复制过程中发生了变化` });
   mkdirSync(dirname(plan.dest), { recursive: true });
   writeFileSync(plan.dest, bytes, { flag: 'wx' });
   writeFileSync(plan.originPath, `${JSON.stringify(plan.origin, null, 2)}\n`, { flag: 'wx' });

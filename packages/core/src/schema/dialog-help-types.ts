@@ -45,4 +45,4 @@ export interface ActionHelp extends DialogValueHelp {
   values?: readonly UiText[];
 }
 
-export const t = (en: string, ru: string, zh: string): UiText => ({ en, ru, zh });
+export const t = (en: string, ru: string, zh: string, es?: string): UiText => ({ en, ru, zh, ...(es !== undefined ? { es } : {}) });

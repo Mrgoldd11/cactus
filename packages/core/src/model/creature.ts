@@ -232,7 +232,7 @@ export function creatureProblems(check: CreatureCheck): CreatureProblem[] {
     out.push({
       level: 'error',
       text: {
-        en: 'The .skeleton has no animations: export it with «Export animation» on',
+        en: 'The .skeleton has no animations: export it with «Export animation» on', es: 'El .skeleton no tiene animaciones: expórtalo con «Export animation» activado',
         ru: 'В файле .skeleton нет анимаций: экспортируйте с включённым «Export animation»',
         zh: '.skeleton 文件中没有动画：导出时请勾选「Export animation」',
       },
@@ -242,7 +242,7 @@ export function creatureProblems(check: CreatureCheck): CreatureProblem[] {
     out.push({
       level: 'error',
       text: {
-        en: `The game asks for animations the file lacks: ${missing.join(', ')} — the animal freezes in these actions`,
+        en: `The game asks for animations the file lacks: ${missing.join(', ')} — the animal freezes in these actions`, es: `El juego pide animaciones que faltan en el archivo: ${missing.join(', ')}; el animal se queda congelado en esas acciones`,
         ru: `Игра ищет анимации, которых нет в файле: ${missing.join(', ')} — в этих действиях животное замрёт`,
         zh: `游戏需要文件中没有的动画：${missing.join('、')} —— 动物在这些动作中会僵住`,
       },
@@ -252,7 +252,7 @@ export function creatureProblems(check: CreatureCheck): CreatureProblem[] {
     out.push({
       level: 'error',
       text: {
-        en: `The ragdoll binds to bones the skeleton lacks: ${list} — the game may crash when the animal falls`,
+        en: `The ragdoll binds to bones the skeleton lacks: ${list} — the game may crash when the animal falls`, es: `El ragdoll se ata a huesos que faltan en el esqueleto: ${list}; el juego puede fallar cuando el animal cae`,
         ru: `Рэгдолл цепляется к костям, которых нет в скелете: ${list} — игра может упасть, когда животное упадёт`,
         zh: `布娃娃绑定的骨骼在骨架中不存在：${list} —— 动物倒下时游戏可能崩溃`,
       },
@@ -262,7 +262,7 @@ export function creatureProblems(check: CreatureCheck): CreatureProblem[] {
     out.push({
       level: 'warn',
       text: {
-        en: `The sample animal also has: ${check.sampleOnly.join(', ')} (sleep, eating and the like) — without them those moments stay still`,
+        en: `The sample animal also has: ${check.sampleOnly.join(', ')} (sleep, eating and the like) — without them those moments stay still`, es: `El animal de muestra también tiene: ${check.sampleOnly.join(', ')} (dormir, comer y cosas así); sin ellas esos momentos se quedan quietos`,
         ru: `У образца есть ещё: ${check.sampleOnly.join(', ')} (сон, еда и т. п.) — без них в эти моменты животное стоит`,
         zh: `样板动物还有：${check.sampleOnly.join('、')}（睡觉、进食等）—— 缺少时这些时刻动物不动`,
       },
@@ -351,13 +351,13 @@ export function creatureSamples(ctx: ModContext): string[] {
 
 export function newCreatureNameProblem(ctx: ModContext, name: string): UiText | undefined {
   const want = name.trim().toLowerCase();
-  if (want === '') return { en: 'Enter a name for the animal', ru: 'Введите имя животного', zh: '请输入动物名称' };
+  if (want === '') return { en: 'Enter a name for the animal', ru: 'Введите имя животного', zh: '请输入动物名称', es: 'Introduce un nombre para el animal' };
   for (const type of [ctx.typeId(ANIMAL), ctx.typeId(RACE)]) {
     for (const sid of ctx.allStringIds()) {
       const h = ctx.headline(sid);
       if (!h || h.type !== type || ctx.status(sid) === 'deleted') continue;
       if (decodeText(h.name).trim().toLowerCase() === want)
-        return { en: `This name is taken (${sid})`, ru: `Это имя уже занято (${sid})`, zh: `此名称已被使用（${sid}）` };
+        return { en: `This name is taken (${sid})`, es: `Este nombre ya está ocupado (${sid})`, ru: `Это имя уже занято (${sid})`, zh: `此名称已被使用（${sid}）` };
     }
   }
   return undefined;
@@ -419,13 +419,13 @@ export function creatureLabel(name: string, sampleName: string): string {
 export function createCreature(ctx: ModContext, spec: CreatureSpec): CreatureResult {
   const sample = ctx.get(spec.sample);
   if (!sample || ctx.typeName(sample.type) !== ANIMAL || ctx.status(spec.sample) === 'deleted')
-    throw new EditError({ en: `${spec.sample} is not an animal`, ru: `${spec.sample} — не животное`, zh: `${spec.sample} 不是动物` });
+    throw new EditError({ en: `${spec.sample} is not an animal`, es: `${spec.sample} no es un animal`, ru: `${spec.sample} — не животное`, zh: `${spec.sample} 不是动物` });
   const sampleRace = sample.refs.get('race')?.[0]?.target;
   if (!sampleRace || !ctx.get(sampleRace))
-    throw new EditError({ en: 'The sample animal has no race', ru: 'У животного-образца нет расы', zh: '样板动物没有种族' });
+    throw new EditError({ en: 'The sample animal has no race', ru: 'У животного-образца нет расы', zh: '样板动物没有种族', es: 'El animal de muestra no tiene raza' });
   const problem = newCreatureNameProblem(ctx, spec.name);
   if (problem) throw new EditError(problem);
-  if (!/\.mesh$/i.test(spec.mesh.trim())) throw new EditError({ en: 'Choose a .mesh file', ru: 'Выберите файл .mesh', zh: '请选择 .mesh 文件' });
+  if (!/\.mesh$/i.test(spec.mesh.trim())) throw new EditError({ en: 'Choose a .mesh file', ru: 'Выберите файл .mesh', zh: '请选择 .mesh 文件', es: 'Elige un archivo .mesh' });
   const name = spec.name.trim();
   return ctx.transaction(creatureLabel(name, decodeText(sample.name)), () => {
     const race = ctx.duplicateRecord(sampleRace, { name });
@@ -466,9 +466,9 @@ export function createCreature(ctx: ModContext, spec: CreatureSpec): CreatureRes
 function makeStart(ctx: ModContext, from: string, animal: string, name: string): { start: string; squad: string } {
   const src = ctx.get(from);
   if (!src || ctx.typeName(src.type) !== START)
-    throw new EditError({ en: `${from} is not a game start`, ru: `${from} — не старт игры`, zh: `${from} 不是开局` });
+    throw new EditError({ en: `${from} is not a game start`, es: `${from} no es un inicio de partida`, ru: `${from} — не старт игры`, zh: `${from} 不是开局` });
   const srcSquad = (src.refs.get('squad') ?? []).find((s) => (ctx.get(s.target)?.refs.get('animals') ?? []).length > 0) ?? src.refs.get('squad')?.[0];
-  if (!srcSquad) throw new EditError({ en: 'The start has no squad', ru: 'У старта нет отряда', zh: '该开局没有小队' });
+  if (!srcSquad) throw new EditError({ en: 'The start has no squad', ru: 'У старта нет отряда', zh: '该开局没有小队', es: 'El inicio no tiene escuadrón' });
   const start = ctx.duplicateRecord(from, { name });
   const squad = ctx.duplicateRecord(srcSquad.target, { name: `${name} squad` });
   ctx.setReferences(squad, 'animals', [{ target: animal, v0: 1, v1: 1, v2: 0 }]);

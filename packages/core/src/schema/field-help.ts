@@ -13,6 +13,7 @@
  * (the fcs.def text is the description); it has only the «empty» texts.
  */
 import { FIELD_HELP_EN } from './field-help-en.ts';
+import { FIELD_HELP_ES } from './field-help-es.ts';
 import { FIELD_HELP_RU } from './field-help-ru.ts';
 import { FIELD_HELP_ZH } from './field-help-zh.ts';
 
@@ -36,7 +37,7 @@ export interface FieldHelp {
 export const FIELD_HELP_TYPES: ReadonlySet<string> = new Set(['ITEM', 'WEAPON', 'ARMOUR', 'CHARACTER', 'RACE', 'SQUAD_TEMPLATE', 'BUILDING']);
 
 /** Dictionaries by interface language; a new language adds its own. */
-export const FIELD_HELP: Readonly<Record<string, FieldHelpDict>> = { en: FIELD_HELP_EN, ru: FIELD_HELP_RU, zh: FIELD_HELP_ZH };
+export const FIELD_HELP: Readonly<Record<string, FieldHelpDict>> = { en: FIELD_HELP_EN, ru: FIELD_HELP_RU, zh: FIELD_HELP_ZH, es: FIELD_HELP_ES };
 
 function pick(map: Readonly<Record<string, string>> | undefined, type: string, field: string): string | undefined {
   if (!map) return undefined;

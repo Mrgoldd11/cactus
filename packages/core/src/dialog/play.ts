@@ -197,8 +197,8 @@ function answersAfter(ctx: ModContext, sid: string, env: ChooseEnv): { answers: 
 /** The character's dialogues for the event (no duplicates) with sources. */
 export function playStartList(ctx: ModContext, character: string, event = EVENT_TALK, squads?: SquadIndex): Map<string, TalkSource[]> {
   const c = ctx.get(character);
-  if (!c) throw new UiTextError({ en: `no record ${character}`, ru: `нет записи ${character}`, zh: `没有记录 ${character}` });
-  if (itemTypeName(c.type) !== 'CHARACTER') throw new UiTextError({ en: `${character} is not a character (${itemTypeName(c.type)})`, ru: `${character} — не персонаж (${itemTypeName(c.type)})`, zh: `${character} 不是角色（${itemTypeName(c.type)}）` });
+  if (!c) throw new UiTextError({ en: `no record ${character}`, es: `no existe el registro ${character}`, ru: `нет записи ${character}`, zh: `没有记录 ${character}` });
+  if (itemTypeName(c.type) !== 'CHARACTER') throw new UiTextError({ en: `${character} is not a character (${itemTypeName(c.type)})`, es: `${character} no es un personaje (${itemTypeName(c.type)})`, ru: `${character} — не персонаж (${itemTypeName(c.type)})`, zh: `${character} 不是角色（${itemTypeName(c.type)}）` });
   const out = new Map<string, TalkSource[]>();
   for (const s of talkSources(ctx, c, event, squads ?? squadIndex(ctx))) {
     const had = out.get(s.dialog);
@@ -331,6 +331,35 @@ const playEn: PlayWords = {
   waiting: 'waiting for the player answer: pass the answer id (or @npc) in answers',
 };
 
+const playEs: PlayWords = {
+  why: {
+    chosen: 'elegido',
+    'chosen-random': 'elegido al azar entre iguales',
+    random: 'podría haber salido al azar',
+    outscored: 'superado (puntuación más baja o más tarde en la lista del juego)',
+    fails: 'no encaja en esta situación (condiciones, probabilidad, bloqueado)',
+    empty: 'nodo vacío sin continuación',
+    missing: 'el registro no existe',
+  },
+  empty: '(vacío)',
+  player: 'jugador',
+  head: (n, c, e, m) => `${n} (${c}), evento ${e}; situación: ${m}`,
+  onlyAlways: 'solo sin condiciones',
+  conditionsMet: 'condiciones cumplidas',
+  step: (n, f) => `paso ${String(n)}${f}:`,
+  start: ' (inicio)',
+  after: (f) => ` (después de ${f})`,
+  score: 'puntuación',
+  chance: 'probabilidad',
+  inNode: (node, ch, n) => `en ${node}: ${ch} de ${String(n)}`,
+  answers: 'respuestas del jugador:',
+  hidden: ' — oculto (condiciones no cumplidas)',
+  npcGoesOn: (id) => `el NPC continúa solo (${id})`,
+  endNothingNext: 'fin: no viene nada después',
+  endNothingFits: 'fin: nada encaja',
+  waiting: 'esperando la respuesta del jugador: pasa el id de la respuesta (o @npc) en answers',
+};
+
 const playRu: PlayWords = {
   why: {
     chosen: 'выбран',
@@ -389,7 +418,7 @@ const playZh: PlayWords = {
   waiting: '等待玩家回答：在 answers 中传入回答 id（或 @npc）',
 };
 
-const PLAY_WORDS: Readonly<Record<string, PlayWords>> = { en: playEn, ru: playRu, zh: playZh };
+const PLAY_WORDS: Readonly<Record<string, PlayWords>> = { en: playEn, ru: playRu, zh: playZh, es: playEs };
 
 const pctOf = (x: number): string => `${String(Math.round(x * 100))}%`;
 

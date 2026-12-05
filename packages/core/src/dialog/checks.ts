@@ -80,18 +80,18 @@ export function dialogueChecks(ctx: ModContext, graph: DialogueGraph): DialogChe
     if (!rec) continue;
     if (n.type === 'DIALOGUE' && rec.bools.get('locked') && !ctx.referencesTo(n.id).some((e) => UNLOCK_CATEGORIES.has(e.category)))
       push('locked', n.id, {
-        en: 'dialogue is locked, and nothing in the data unlocks it (unlocks) — it will probably never play',
+        en: 'dialogue is locked, and nothing in the data unlocks it (unlocks) — it will probably never play', es: 'el diálogo está bloqueado y nada en los datos lo desbloquea (unlocks); probablemente nunca se reproduzca',
         ru: 'диалог заперт (locked), и в данных его ничто не отпирает (unlocks) — скорее всего, не прозвучит',
         zh: '对话已锁定（locked），数据中没有任何东西解锁它（unlocks）— 很可能永远不会出现',
       });
     if (n.type !== 'DIALOGUE_LINE' || n.truncated) continue;
     const kids = children.get(n.id) ?? 0;
     if (isEmptyNode(rec) && kids === 0 && n.effects.length === 0) push('silent', n.id, {
-        en: 'empty line without actions or continuation: says nothing, the conversation ends on it',
+        en: 'empty line without actions or continuation: says nothing, the conversation ends on it', es: 'línea vacía sin acciones ni continuación: no dice nada y la conversación termina en ella',
         ru: 'пустая реплика без действий и продолжения: ничего не скажет, разговор на ней закончится',
         zh: '空台词，没有动作也没有后续：不会说任何话，对话在此结束',
       });
-    else if (n.choice && kids === 0) push('end', n.id, { en: 'the conversation ends after this answer', ru: 'после этого ответа разговор заканчивается', zh: '此回答之后对话结束' });
+    else if (n.choice && kids === 0) push('end', n.id, { en: 'the conversation ends after this answer', ru: 'после этого ответа разговор заканчивается', zh: '此回答之后对话结束', es: 'la conversación termina después de esta respuesta' });
   }
 
   for (const v of validateMod(ctx)) {
@@ -99,6 +99,6 @@ export function dialogueChecks(ctx: ModContext, graph: DialogueGraph): DialogChe
     const node = v.target !== undefined && inGraph.has(v.target) ? v.target : inGraph.has(v.stringId) ? v.stringId : undefined;
     if (node !== undefined) push('overrides-action', node, v.texts ?? { en: v.message }, v.stringId);
   }
-  for (const sid of orphanLines(ctx)) push('orphan', sid, { en: 'mod line is not linked to anything — the game will never say it', ru: 'реплика мода ни к чему не привязана — игра её не скажет', zh: 'Mod 台词没有连接到任何地方 — 游戏永远不会说出它' });
+  for (const sid of orphanLines(ctx)) push('orphan', sid, { en: 'mod line is not linked to anything — the game will never say it', ru: 'реплика мода ни к чему не привязана — игра её не скажет', zh: 'Mod 台词没有连接到任何地方 — 游戏永远不会说出它', es: 'la línea del mod no está enlazada con nada: el juego nunca la dirá' });
   return out;
 }

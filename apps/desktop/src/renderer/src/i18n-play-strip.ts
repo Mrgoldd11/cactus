@@ -63,3 +63,25 @@ export const playStripZh: typeof playStripEn = {
   psLikeFrom: (name) => `照「${name}」：已复制其种族、条件、台词、重复限制和「独白」。名称和加成为新的。`,
   psLikeExtra: (n) => `另有 ${String(n)} 个此处未显示的条件（世界状态）按原样复制。`,
 };
+
+export const playStripEs: typeof playStripEn = {
+  psTitle: 'Quién dice qué',
+  psSpot: 'Se oye en',
+  psSpotTip: 'Dónde se oye este registro: un paquete y su evento, o el diálogo propio de un personaje.',
+  psSpotPkg: (ev, pkg) => `${ev} · paquete «${pkg}»`,
+  psSpotChar: (ev, who) => `${ev} · diálogo propio de ${who}`,
+  psSpeaker: 'Hablante',
+  psSpeakerTip: 'Quién lo dice. «Cualquiera con el paquete» reproduce el paquete mismo: las condiciones sobre el hablante se toman tal como se configuran abajo.',
+  psAnyone: 'cualquiera con el paquete',
+  psClose: 'Cerrar la franja',
+  psNone: 'Este registro no se oye en ningún evento: no lo tiene ni un paquete ni un personaje.',
+  psKeyTip: (place, own, line) =>
+    `Puesto ${String(place)} en el orden del juego. Puntos: los propios del diálogo ${String(own)} + su mejor primera línea ${String(line)}.`,
+  psChosen: (name, key) => `El juego elige «${name}» (${String(key)} puntos).`,
+  psTie: (names) => `Empate: ${names}; mismos puntos, el juego elige uno al azar cada vez.`,
+  psNothing: 'Ningún diálogo encaja: no se dice nada.',
+  psLike: 'Crear uno igual…',
+  psLikeTip: (name) => `Diálogo nuevo en este evento: las condiciones, la raza y las líneas de «${name}» se copian en la ventana.`,
+  psLikeFrom: (name) => `Como «${name}»: se copian su raza, condiciones, líneas, límite de repetición y «monólogo». El nombre y la bonificación son nuevos.`,
+  psLikeExtra: (n) => `Se copian tal cual ${String(n)} condiciones más no mostradas aquí (estado del mundo).`,
+};

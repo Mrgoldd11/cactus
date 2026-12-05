@@ -51,3 +51,19 @@ export const extensionsZh: ExtensionStrings = {
   extWarnings: (n) => `警告：${String(n)}`,
   extPlugins: (list) => `DLL 插件（不会在 Cactus 中运行）：${list}`,
 };
+
+export const extensionsEs: ExtensionStrings = {
+  extTitle: 'Extensiones del esquema',
+  extNote: 'Los archivos FCS Extended (fcs.def, fcs_preload.def, *.def.patch) de la carpeta de este mod y de sus dependencias se aplican automáticamente.',
+  extBadge: (n) => `extensiones: ${String(n)}`,
+  extBadgeTip: 'Se han aplicado extensiones del esquema (archivos FCS Extended) a este mod; la lista está en «Información del mod»',
+  extTypes: 'tipos',
+  extFields: 'campos',
+  extEnums: 'enumeraciones',
+  extEnumValues: 'valores de enumeración',
+  extNoNumber: 'sin número',
+  extNothing: 'no añade nada al esquema',
+  extMore: (n) => `+${String(n)} más`,
+  extWarnings: (n) => `advertencias: ${String(n)}`,
+  extPlugins: (list) => `Plugins DLL (no se ejecutan en Cactus): ${list}`,
+};

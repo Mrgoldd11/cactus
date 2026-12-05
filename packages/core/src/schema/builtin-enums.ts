@@ -108,6 +108,45 @@ export const BUILTIN_ENUM_LABELS_I18N: Readonly<Record<string, Readonly<Record<s
       EV_CROWD_TRIGGERED: 'crowd',
     },
   },
+  es: {
+    TalkerEnum: {
+      T_ME: 'yo',
+      T_TARGET: 'interlocutor',
+      T_TARGET_IF_PLAYER: 'interlocutor si es el jugador',
+      T_INTERJECTOR1: 'interventor 1',
+      T_INTERJECTOR2: 'interventor 2',
+      T_INTERJECTOR3: 'interventor 3',
+      T_WHOLE_SQUAD: 'todo el escuadrón',
+      T_TARGET_WITH_RACE: 'interlocutor de la raza',
+    },
+    ComparisonEnum: { CE_EQUALS: '=', CE_LESS_THAN: '<', CE_MORE_THAN: '>' },
+    DialogRepetitionEnum: {
+      DR_NO_LIMIT: 'sin límite',
+      DR_SHORT_2: '2 h',
+      DR_MEDIUM_6: '6 h',
+      DR_LONG_48: '48 h',
+      DR_LONG_1WEEK: 'una semana',
+      DR_ONCE_ONLY: 'solo una vez',
+      DR_VSHORT_020: 'muy corto',
+    },
+    EventTriggerEnum: {
+      EV_PLAYER_TALK_TO_ME: 'charla',
+      EV_ANNOUNCEMENT: 'anuncio',
+      EV_I_SEE_NEUTRAL_SQUAD: 've un escuadrón neutral',
+      EV_I_SEE_RAGDOLL: 've a alguien en el suelo',
+      EV_______: 've un escuadrón hostil',
+      EV_I_________: 'un compañero ha caído',
+      EV_I_DEFEATED_SQUAD: 'derrotó a un escuadrón',
+      EV_LAUNCH_ATTACK: 'lanza un ataque',
+      EV_GET_UP_PEACE: 'se levantó tras la pelea',
+      EV_GET_UP_FIGHT: 'se levantó en la pelea',
+      EV_SPEECH_INTERRUPTED_ATTACKED_BY_TARGET: 'atacado en mitad de la conversación',
+      EV_GIVE_UP_CHASE: 'abandonó la persecución',
+      EV_I_SEE_ENEMY_PLAYER: 've a un jugador enemigo',
+      EV_I_SEE_ALLY_PLAYER: 've a un jugador aliado',
+      EV_CROWD_TRIGGERED: 'multitud',
+    },
+  },
   zh: {
     TalkerEnum: {
       T_ME: '我',
@@ -183,11 +222,11 @@ export const PACKAGE_EVENT_SKIP: readonly number[] = [0, 100];
 
 /** Labels of reference values v0..v2 in the interface languages (CLI and editor). */
 export const BUILTIN_REF_VALUE_LABELS: Readonly<Record<string, readonly UiText[]>> = {
-  'DIALOGUE.conditions': [{ en: 'value', ru: 'значение', zh: '值' }],
-  'DIALOGUE_LINE.conditions': [{ en: 'value', ru: 'значение', zh: '值' }],
+  'DIALOGUE.conditions': [{ en: 'value', ru: 'значение', zh: '值', es: 'valor' }],
+  'DIALOGUE_LINE.conditions': [{ en: 'value', ru: 'значение', zh: '值', es: 'valor' }],
   'DIALOGUE_PACKAGE.dialogs': [
-    { en: 'event', ru: 'событие', zh: '事件' },
-    { en: 'event 2', ru: 'событие 2', zh: '事件 2' },
-    { en: 'event 3', ru: 'событие 3', zh: '事件 3' },
+    { en: 'event', ru: 'событие', zh: '事件', es: 'evento' },
+    { en: 'event 2', ru: 'событие 2', zh: '事件 2', es: 'evento 2' },
+    { en: 'event 3', ru: 'событие 3', zh: '事件 3', es: 'evento 3' },
   ],
 };

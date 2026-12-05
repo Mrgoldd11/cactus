@@ -22,10 +22,10 @@ export const FIX_KINDS: readonly FixKind[] = ['remove-ref', 'revert', 'remove-re
 
 /** Name of a fix kind (buttons "fix all of this kind", CLI `--fix KIND`). */
 export const FIX_KIND_LABELS: Readonly<Record<FixKind, UiText>> = {
-  'remove-record': { en: 'Delete the record', ru: 'Удалить запись', zh: '删除记录' },
-  'remove-ref': { en: 'Remove invalid references', ru: 'Убрать неверные ссылки', zh: '移除无效引用' },
-  revert: { en: 'Revert to the lower layer', ru: 'Вернуть как в нижнем слое', zh: '恢复为下层的值' },
-  'new-id': { en: 'Give the record a new id', ru: 'Дать записи новый id', zh: '为记录分配新 ID' },
+  'remove-record': { en: 'Delete the record', ru: 'Удалить запись', zh: '删除记录', es: 'Eliminar el registro' },
+  'remove-ref': { en: 'Remove invalid references', ru: 'Убрать неверные ссылки', zh: '移除无效引用', es: 'Quitar las referencias no válidas' },
+  revert: { en: 'Revert to the lower layer', ru: 'Вернуть как в нижнем слое', zh: '恢复为下层的值', es: 'Revertir a la capa inferior' },
+  'new-id': { en: 'Give the record a new id', ru: 'Дать записи новый id', zh: '为记录分配新 ID', es: 'Asignar un id nuevo al registro' },
 };
 
 export interface IssueFix {
@@ -74,10 +74,10 @@ export function issueFixes(ctx: ModContext, issue: ValidationIssue, state?: Plan
   const status = ctx.status(sid);
   const out: IssueFix[] = [];
   const removeRecord = (): void => {
-    if (status === 'new') out.push({ kind: 'remove-record', texts: { en: `Delete record ${sid}`, ru: `Удалить запись ${sid}`, zh: `删除记录 ${sid}` }, ops: [{ op: 'delete', id: sid }], whole: [sid] });
+    if (status === 'new') out.push({ kind: 'remove-record', texts: { en: `Delete record ${sid}`, es: `Eliminar el registro ${sid}`, ru: `Удалить запись ${sid}`, zh: `删除记录 ${sid}` }, ops: [{ op: 'delete', id: sid }], whole: [sid] });
   };
   const revertRecord = (): void => {
-    if (delta && ctx.lower(sid)) out.push({ kind: 'revert', texts: { en: `Drop the mod's changes to ${sid}`, ru: `Убрать правки мода у ${sid}`, zh: `撤销本 Mod 对 ${sid} 的修改` }, ops: [{ op: 'revert', id: sid }], whole: [sid] });
+    if (delta && ctx.lower(sid)) out.push({ kind: 'revert', texts: { en: `Drop the mod's changes to ${sid}`, es: `Descartar los cambios del mod en ${sid}`, ru: `Убрать правки мода у ${sid}`, zh: `撤销本 Mod 对 ${sid} 的修改` }, ops: [{ op: 'revert', id: sid }], whole: [sid] });
   };
 
   switch (issue.code) {
@@ -90,15 +90,15 @@ export function issueFixes(ctx: ModContext, issue: ValidationIssue, state?: Plan
       if (key.startsWith('instance:')) {
         const k = key.slice('instance:'.length);
         if (delta && !isRemovalMarker(delta) && delta.instances.has(k)) {
-          out.push({ kind: 'remove-ref', texts: { en: `Remove placed object ${k}`, ru: `Убрать объект ${k}`, zh: `移除放置的对象 ${k}` }, ops: [{ op: 'removeInstance', id: sid, key: k }], whole: [] });
+          out.push({ kind: 'remove-ref', texts: { en: `Remove placed object ${k}`, es: `Quitar el objeto colocado ${k}`, ru: `Убрать объект ${k}`, zh: `移除放置的对象 ${k}` }, ops: [{ op: 'removeInstance', id: sid, key: k }], whole: [] });
         }
       } else if (delta && !isRemovalMarker(delta) && refInDelta(delta, key, target)) {
-        out.push({ kind: 'remove-ref', texts: { en: `Remove reference ${key} → ${target}`, ru: `Убрать ссылку ${key} → ${target}`, zh: `移除引用 ${key} → ${target}` }, ops: [{ op: 'removeRef', id: sid, category: key, target }], whole: [] });
+        out.push({ kind: 'remove-ref', texts: { en: `Remove reference ${key} → ${target}`, es: `Quitar la referencia ${key} → ${target}`, ru: `Убрать ссылку ${key} → ${target}`, zh: `移除引用 ${key} → ${target}` }, ops: [{ op: 'removeRef', id: sid, category: key, target }], whole: [] });
       }
       // The mod itself deleted the target: bring it back.
       const td = ctx.delta(target);
       if (issue.code === 'deleted-ref' && td && isRemovalMarker(td) && ctx.lower(target)) {
-        out.push({ kind: 'revert', texts: { en: `Restore deleted record ${target}`, ru: `Вернуть удалённую запись ${target}`, zh: `恢复已删除的记录 ${target}` }, ops: [{ op: 'restore', id: target }], whole: [target] });
+        out.push({ kind: 'revert', texts: { en: `Restore deleted record ${target}`, es: `Restaurar el registro eliminado ${target}`, ru: `Вернуть удалённую запись ${target}`, zh: `恢复已删除的记录 ${target}` }, ops: [{ op: 'restore', id: target }], whole: [target] });
       }
       if (delta) removeRecord();
       break;
@@ -110,8 +110,8 @@ export function issueFixes(ctx: ModContext, issue: ValidationIssue, state?: Plan
       const key = issue.key;
       const lowerHas = issue.dict ? ctx.lower(sid) !== undefined : ctx.lower(sid)?.refs.has(key) === true;
       const texts: UiText = lowerHas
-        ? { en: `Reset ${key} to the lower layer`, ru: `Вернуть ${key} как в нижнем слое`, zh: `将 ${key} 恢复为下层的值` }
-        : { en: `Remove field ${key}`, ru: `Убрать поле ${key}`, zh: `移除字段 ${key}` };
+        ? { en: `Reset ${key} to the lower layer`, es: `Restablecer ${key} al valor de la capa inferior`, ru: `Вернуть ${key} как в нижнем слое`, zh: `将 ${key} 恢复为下层的值` }
+        : { en: `Remove field ${key}`, es: `Quitar el campo ${key}`, ru: `Убрать поле ${key}`, zh: `移除字段 ${key}` };
       out.push({ kind: 'revert', texts, ops: [issue.dict ? { op: 'reset', id: sid, field: key, dict: issue.dict } : { op: 'resetRefs', id: sid, category: key }], whole: [] });
       break;
     }
@@ -125,14 +125,14 @@ export function issueFixes(ctx: ModContext, issue: ValidationIssue, state?: Plan
       if (extra.length) {
         out.push({
           kind: 'remove-ref',
-          texts: { en: `Remove ${extra.length} extra references from ${key}`, ru: `Убрать лишние ссылки из ${key}: ${extra.length}`, zh: `从 ${key} 移除 ${extra.length} 个多余引用` },
+          texts: { en: `Remove ${extra.length} extra references from ${key}`, es: `Quitar ${extra.length} referencias sobrantes de ${key}`, ru: `Убрать лишние ссылки из ${key}: ${extra.length}`, zh: `从 ${key} 移除 ${extra.length} 个多余引用` },
           ops: [...new Set(extra.map((r) => r.target))].map((target) => ({ op: 'removeRef', id: sid, category: key, target })),
           whole: [],
         });
       }
       const lower = ctx.lower(sid)?.refs.get(key);
       if (lower !== undefined && lower.filter((r) => !isRemovedRef(r)).length <= limit) {
-        out.push({ kind: 'revert', texts: { en: `Reset ${key} to the lower layer`, ru: `Вернуть ${key} как в нижнем слое`, zh: `将 ${key} 恢复为下层的值` }, ops: [{ op: 'resetRefs', id: sid, category: key }], whole: [] });
+        out.push({ kind: 'revert', texts: { en: `Reset ${key} to the lower layer`, es: `Restablecer ${key} al valor de la capa inferior`, ru: `Вернуть ${key} как в нижнем слое`, zh: `将 ${key} 恢复为下层的值` }, ops: [{ op: 'resetRefs', id: sid, category: key }], whole: [] });
       }
       break;
     }
@@ -141,7 +141,7 @@ export function issueFixes(ctx: ModContext, issue: ValidationIssue, state?: Plan
       revertRecord();
       break;
     case 'remove-missing':
-      if (delta) out.push({ kind: 'revert', texts: { en: 'Drop the deletion marker', ru: 'Убрать пометку удаления', zh: '移除删除标记' }, ops: [{ op: 'revert', id: sid }], whole: [sid] });
+      if (delta) out.push({ kind: 'revert', texts: { en: 'Drop the deletion marker', ru: 'Убрать пометку удаления', zh: '移除删除标记', es: 'Quitar la marca de eliminación' }, ops: [{ op: 'revert', id: sid }], whole: [sid] });
       break;
     case 'type-changed':
       revertRecord();
@@ -165,7 +165,7 @@ export function issueFixes(ctx: ModContext, issue: ValidationIssue, state?: Plan
       ops.push({ op: 'info', lastId: st.lastId });
       out.push({
         kind: 'new-id',
-        texts: { en: `Move the mod's record to a new id ${fresh}`, ru: `Перенести запись мода на новый id ${fresh}`, zh: `将本 Mod 的记录移到新 ID ${fresh}` },
+        texts: { en: `Move the mod's record to a new id ${fresh}`, es: `Mover el registro del mod a un id nuevo ${fresh}`, ru: `Перенести запись мода на новый id ${fresh}`, zh: `将本 Mod 的记录移到新 ID ${fresh}` },
         ops,
         whole: [sid, fresh],
       });

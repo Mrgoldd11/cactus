@@ -45,20 +45,20 @@ export interface LineView {
   badges: LineBadge[];
 }
 
-const t = (en: string, ru: string, zh: string): UiText => ({ en, ru, zh });
+const t = (en: string, ru: string, zh: string, es: string): UiText => ({ en, ru, zh, es });
 
 const LABELS = {
-  locked: t('locked', 'заперт', '已锁定'),
-  onceOnly: t('once only', 'один раз', '仅一次'),
-  forEnemies: t('for enemies', 'для врагов', '对敌人'),
-  notMonologue: t('not a monologue', 'не монолог', '非独白'),
-  oneAtATime: t('one at a time', 'по одному', '一次一个'),
-  unique: t('unique', 'уникальная', '唯一'),
-  chance: t('chance {n}%', 'шанс {n}%', '几率 {n}%'),
-  chancePermanent: t('has it: {n}%', 'есть у {n}%', '拥有几率 {n}%'),
-  repetition: t('limit: {v}', 'не чаще: {v}', '限制：{v}'),
-  score: t('score {n}', 'очки {n}', '分数 {n}'),
-  targetType: t('only for: {v}', 'только для: {v}', '仅限：{v}'),
+  locked: t('locked', 'заперт', '已锁定', 'bloqueada'),
+  onceOnly: t('once only', 'один раз', '仅一次', 'solo una vez'),
+  forEnemies: t('for enemies', 'для врагов', '对敌人', 'para enemigos'),
+  notMonologue: t('not a monologue', 'не монолог', '非独白', 'no es un monólogo'),
+  oneAtATime: t('one at a time', 'по одному', '一次一个', 'de uno en uno'),
+  unique: t('unique', 'уникальная', '唯一', 'única'),
+  chance: t('chance {n}%', 'шанс {n}%', '几率 {n}%', 'probabilidad {n}%'),
+  chancePermanent: t('has it: {n}%', 'есть у {n}%', '拥有几率 {n}%', 'lo tiene: {n}%'),
+  repetition: t('limit: {v}', 'не чаще: {v}', '限制：{v}', 'límite: {v}'),
+  score: t('score {n}', 'очки {n}', '分数 {n}', 'puntuación {n}'),
+  targetType: t('only for: {v}', 'только для: {v}', '仅限：{v}', 'solo para: {v}'),
 };
 
 const fill = (text: UiText, lang: string, k: string, v: string): string => uiText(text, lang).replace(`{${k}}`, v);

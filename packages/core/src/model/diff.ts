@@ -135,7 +135,7 @@ export function parseDiffStatuses(text: string): DiffChange[] {
     .filter((s) => s !== '')
     .map((s) => {
       const c = DIFF_CHANGE_ALIASES[s];
-      if (!c) throw new UiTextError({ en: `Unknown diff status “${s}”: added, changed, removed`, ru: `Неизвестный статус разницы «${s}»: added, changed, removed`, zh: `未知的差异状态 “${s}”：added、changed、removed` });
+      if (!c) throw new UiTextError({ en: `Unknown diff status “${s}”: added, changed, removed`, es: `Estado de diferencia desconocido «${s}»: added, changed, removed`, ru: `Неизвестный статус разницы «${s}»: added, changed, removed`, zh: `未知的差异状态 “${s}”：added、changed、removed` });
       return c;
     });
 }
@@ -157,6 +157,7 @@ const DIFF_SUMMARY: Record<string, (total: number, added: number, changed: numbe
   en: (t, a, c, r) => `total ${t}: new ${a}, changed ${c}, deleted ${r}`,
   ru: (t, a, c, r) => `всего ${t}: новых ${a}, изменённых ${c}, удалённых ${r}`,
   zh: (t, a, c, r) => `共 ${t}：新增 ${a}，修改 ${c}，删除 ${r}`,
+  es: (t, a, c, r) => `total ${t}: nuevos ${a}, modificados ${c}, eliminados ${r}`,
 };
 
 /** `total 2950: new 2628, changed 322, deleted 0`. */

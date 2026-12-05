@@ -43,31 +43,31 @@ export function dialogValueHelp(enumName: string, valueName: string): DialogValu
 
 export const CONDITION_GROUPS: readonly ConditionGroup[] = ['relations', 'who', 'state', 'captivity', 'place', 'squad', 'money', 'service'];
 export const CONDITION_GROUP_LABELS: Readonly<Record<ConditionGroup, UiText>> = {
-  relations: t('Relations and memory', 'Отношения и память', '关系与记忆'),
-  who: t('Who they are', 'Кто это', '身份'),
-  state: t('Health and state', 'Здоровье и состояние', '健康与状态'),
-  captivity: t('Prison, slaves, law', 'Тюрьма, рабство, закон', '监狱、奴隶、法律'),
-  place: t('Place and town', 'Место и город', '地点与城镇'),
-  squad: t('Squad', 'Отряд', '小队'),
-  money: t('Money and bounties', 'Деньги и награды', '金钱与悬赏'),
-  service: t('Service values', 'Служебные', '内部值'),
+  relations: t('Relations and memory', 'Отношения и память', '关系与记忆', 'Relaciones y memoria'),
+  who: t('Who they are', 'Кто это', '身份', 'Quiénes son'),
+  state: t('Health and state', 'Здоровье и состояние', '健康与状态', 'Salud y estado'),
+  captivity: t('Prison, slaves, law', 'Тюрьма, рабство, закон', '监狱、奴隶、法律', 'Prisión, esclavitud, ley'),
+  place: t('Place and town', 'Место и город', '地点与城镇', 'Lugar y ciudad'),
+  squad: t('Squad', 'Отряд', '小队', 'Escuadrón'),
+  money: t('Money and bounties', 'Деньги и награды', '金钱与悬赏', 'Dinero y recompensas'),
+  service: t('Service values', 'Служебные', '内部值', 'Valores internos'),
 };
 
 export const ACTION_GROUPS: readonly ActionGroup[] = ['trade', 'squad', 'fight', 'law', 'relations', 'dialog', 'service'];
 export const ACTION_GROUP_LABELS: Readonly<Record<ActionGroup, UiText>> = {
-  trade: t('Trade and money', 'Торговля и деньги', '交易与金钱'),
-  squad: t('Squad and AI', 'Отряд и AI', '小队与 AI'),
-  fight: t('Fight and raids', 'Бой и набеги', '战斗与袭击'),
-  law: t('Law and slaves', 'Закон и рабство', '法律与奴隶'),
-  relations: t('Relations', 'Отношения', '关系'),
-  dialog: t('Conversation', 'Разговор', '对话'),
-  service: t('Other', 'Прочее', '其他'),
+  trade: t('Trade and money', 'Торговля и деньги', '交易与金钱', 'Comercio y dinero'),
+  squad: t('Squad and AI', 'Отряд и AI', '小队与 AI', 'Escuadrón e IA'),
+  fight: t('Fight and raids', 'Бой и набеги', '战斗与袭击', 'Combate e incursiones'),
+  law: t('Law and slaves', 'Закон и рабство', '法律与奴隶', 'Ley y esclavitud'),
+  relations: t('Relations', 'Отношения', '关系', 'Relaciones'),
+  dialog: t('Conversation', 'Разговор', '对话', 'Conversación'),
+  service: t('Other', 'Прочее', '其他', 'Otros'),
 };
 
 /** Marks shown next to a value. */
 export const DIALOG_HELP_MARKS = {
-  undescribed: t('not described', 'не описано', '未描述'),
-  unused: t('not used in vanilla', 'в ванили не используется', '原版未使用'),
+  undescribed: t('not described', 'не описано', '未描述', 'sin describir'),
+  unused: t('not used in vanilla', 'в ванили не используется', '原版未使用', 'no se usa en vanilla'),
 } as const;
 
 /** «Starving · DC_STARVING»; the bare code when there is no help. */
@@ -109,12 +109,12 @@ export interface PhraseSource {
 }
 
 const LEAD: Readonly<Record<'line' | 'dialogue' | 'effect', UiText>> = {
-  line: t('Say only if {c}', 'Сказать, только если {c}', '仅当{c}时才说'),
-  dialogue: t('Start only if {c}', 'Диалог начнётся, только если {c}', '仅当{c}时对话才开始'),
-  effect: t('Then: {c}', 'Затем: {c}', '然后：{c}'),
+  line: t('Say only if {c}', 'Сказать, только если {c}', '仅当{c}时才说', 'Di solo si {c}'),
+  dialogue: t('Start only if {c}', 'Диалог начнётся, только если {c}', '仅当{c}时对话才开始', 'Empieza solo si {c}'),
+  effect: t('Then: {c}', 'Затем: {c}', '然后：{c}', 'Entonces: {c}'),
 };
-const ALWAYS = t('{c}: always true', '{c}: выполняется всегда', '{c}：总是成立');
-const NEVER = t('{c}: never true', '{c}: не выполняется никогда', '{c}：永远不成立');
+const ALWAYS = t('{c}: always true', '{c}: выполняется всегда', '{c}：总是成立', '{c}: siempre cierto');
+const NEVER = t('{c}: never true', '{c}: не выполняется никогда', '{c}：永远不成立', '{c}: nunca cierto');
 const CMP_SYMBOL = ['=', '<', '>'] as const;
 const CMP_NAMES = ['CE_EQUALS', 'CE_LESS_THAN', 'CE_MORE_THAN'] as const;
 const TALKER_NAMES = Object.keys(TALKER_HELP);
@@ -195,8 +195,8 @@ export function effectPhrase(input: { action: string; values?: readonly number[]
   return { text: lead('effect', short, lang), short, code };
 }
 
-const OR = t(' or ', ' или ', '或');
-const AND = t(', ', ', ', '、');
+const OR = t(' or ', ' или ', '或', ' o ');
+const AND = t(', ', ', ', '、', ', ');
 
 /**
  * Phrase of a DIALOGUE_LINE reference category with the names of its targets:

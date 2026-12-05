@@ -75,6 +75,16 @@ const SCHEMA_WORDS: Record<string, SchemaWords> = {
     shared: '（共享）',
     values: '取值',
   },
+  es: {
+    fromData: 'de los datos',
+    inferred: ' (inferido de los datos)',
+    fields: 'campos',
+    owned: 'pertenecen a registros:',
+    condition: (f, d, op, v) => `condición: ${f} se ve si ${d} ${op} ${v}`,
+    builtIn: (n, u) => `${n}: integrado en el juego, sin valores en fcs_enums.def; lo usan ${u}`,
+    shared: ' (compartido)',
+    values: 'valores',
+  },
 };
 const schemaWords = (lang: string): SchemaWords => SCHEMA_WORDS[lang] ?? SCHEMA_WORDS.en!;
 

@@ -49,7 +49,20 @@ const zh: InsideStrings = {
   more: '更多',
   noRecord: '无记录',
 };
-const INSIDE_STRINGS: Record<Lang, InsideStrings> = { en, ru, zh };
+const es: InsideStrings = {
+  title: 'Qué hay dentro',
+  missing: 'el registro no está en los datos',
+  from: 'de',
+  changedBy: 'cambiado por',
+  status: { base: '', new: 'nuevo en tu mod', changed: 'cambiado en tu mod', deleted: 'eliminado en tu mod' },
+  links: 'Contiene / enlaces',
+  usedBy: 'Usado por',
+  instances: 'objetos colocados',
+  empty: 'vacío',
+  more: 'más',
+  noRecord: 'sin registro',
+};
+const INSIDE_STRINGS: Record<Lang, InsideStrings> = { en, ru, zh, es };
 
 function LinkItem({ l, go, s }: { l: InsideLink; go: (sid: string) => void; s: InsideStrings }): ReactNode {
   if (l.name === undefined)

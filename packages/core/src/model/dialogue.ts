@@ -148,6 +148,7 @@ const TREE_WORDS: Record<string, { event: string; missing: string; above: string
   en: { event: 'event', missing: '<no record', above: '(already above)', noLines: 'dialogue without lines (lines is empty) — says nothing in the game', unexpanded: '(not expanded)' },
   ru: { event: 'событие', missing: '<нет записи', above: '(уже выше)', noLines: 'диалог без реплик (lines пуст) — в игре ничего не скажет', unexpanded: '(не развёрнуто)' },
   zh: { event: '事件', missing: '<没有记录', above: '（已在上方）', noLines: '没有台词的对话（lines 为空）——游戏中什么也不会说', unexpanded: '（未展开）' },
+  es: { event: 'evento', missing: '<sin registro', above: '(ya arriba)', noLines: 'diálogo sin líneas (lines está vacío): no dice nada en el juego', unexpanded: '(sin expandir)' },
 };
 
 function eventLabel(ctx: ModContext, events: readonly number[], lang: string): string {

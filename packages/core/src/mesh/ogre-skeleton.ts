@@ -109,9 +109,9 @@ function boneHasScale(r: Reader, length: number, nameBytes: number): boolean {
 export function parseOgreSkeleton(bytes: Uint8Array): OgreSkeleton {
   const r = new Reader(bytes);
   const head = r.u16();
-  if (head !== HEADER) throw new MeshFormatError({ en: 'this is not an Ogre skeleton (.skeleton)', ru: 'это не скелет Ogre (.skeleton)', zh: '这不是 Ogre 骨骼（.skeleton）' });
+  if (head !== HEADER) throw new MeshFormatError({ en: 'this is not an Ogre skeleton (.skeleton)', ru: 'это не скелет Ogre (.skeleton)', zh: '这不是 Ogre 骨骼（.skeleton）', es: 'esto no es un esqueleto Ogre (.skeleton)' });
   const version = r.line();
-  if (!version.startsWith('[Serializer_v')) throw new MeshFormatError({ en: `unknown version “${version}”`, ru: `неизвестная версия «${version}»`, zh: `未知版本“${version}”` });
+  if (!version.startsWith('[Serializer_v')) throw new MeshFormatError({ en: `unknown version “${version}”`, es: `versión desconocida «${version}»`, ru: `неизвестная версия «${version}»`, zh: `未知版本“${version}”` });
   const skel: OgreSkeleton = { version, blendMode: 0, bones: [], animations: [], links: [] };
   const byHandle = new Map<number, SkeletonBone>();
   const parents: [number, number][] = [];
@@ -132,7 +132,7 @@ export function parseOgreSkeleton(bytes: Uint8Array): OgreSkeleton {
       const position = r.vec3();
       const rotation = r.quat();
       const scale: Vec3 = scaled ? r.vec3() : [1, 1, 1];
-      if (byHandle.has(handle)) throw new MeshFormatError({ en: `bone handle ${handle} occurs twice`, ru: `номер кости ${handle} встречается дважды`, zh: `骨骼句柄 ${handle} 出现了两次` });
+      if (byHandle.has(handle)) throw new MeshFormatError({ en: `bone handle ${handle} occurs twice`, es: `el identificador de hueso ${handle} aparece dos veces`, ru: `номер кости ${handle} встречается дважды`, zh: `骨骼句柄 ${handle} 出现了两次` });
       const bone: SkeletonBone = { handle, name, parent: -1, position, rotation, scale };
       byHandle.set(handle, bone);
     } else if (c.id === BONE_PARENT) {
@@ -159,7 +159,7 @@ export function parseOgreSkeleton(bytes: Uint8Array): OgreSkeleton {
     } else if (c.id === ANIMATION_LINK) {
       skel.links.push({ name: r.line(), scale: r.f32() });
     } else {
-      throw new MeshFormatError({ en: `unknown skeleton block 0x${c.id.toString(16)} at ${r.pos - OVERHEAD}`, ru: `неизвестный блок скелета 0x${c.id.toString(16)} на ${r.pos - OVERHEAD}`, zh: `位置 ${r.pos - OVERHEAD} 处有未知的骨骼数据块 0x${c.id.toString(16)}` });
+      throw new MeshFormatError({ en: `unknown skeleton block 0x${c.id.toString(16)} at ${r.pos - OVERHEAD}`, es: `bloque de esqueleto desconocido 0x${c.id.toString(16)} en ${r.pos - OVERHEAD}`, ru: `неизвестный блок скелета 0x${c.id.toString(16)} на ${r.pos - OVERHEAD}`, zh: `位置 ${r.pos - OVERHEAD} 处有未知的骨骼数据块 0x${c.id.toString(16)}` });
     }
   }
 
@@ -168,14 +168,14 @@ export function parseOgreSkeleton(bytes: Uint8Array): OgreSkeleton {
   for (const [child, parent] of parents) {
     const ci = index.get(child);
     const pi = index.get(parent);
-    if (ci === undefined || pi === undefined) throw new MeshFormatError({ en: `bone parent link ${child} → ${parent} names a missing bone`, ru: `связь костей ${child} → ${parent} ссылается на несуществующую кость`, zh: `骨骼父子关系 ${child} → ${parent} 指向不存在的骨骼` });
+    if (ci === undefined || pi === undefined) throw new MeshFormatError({ en: `bone parent link ${child} → ${parent} names a missing bone`, es: `el enlace de hueso padre ${child} → ${parent} apunta a un hueso inexistente`, ru: `связь костей ${child} → ${parent} ссылается на несуществующую кость`, zh: `骨骼父子关系 ${child} → ${parent} 指向不存在的骨骼` });
     skel.bones[ci]!.parent = pi;
   }
   // A cycle would hang every pose computation.
   for (let i = 0; i < skel.bones.length; i++) {
     let p = skel.bones[i]!.parent;
     for (let steps = 0; p >= 0; steps++) {
-      if (steps > skel.bones.length) throw new MeshFormatError({ en: `bone “${skel.bones[i]!.name}” is its own ancestor`, ru: `кость «${skel.bones[i]!.name}» оказалась своим же предком`, zh: `骨骼“${skel.bones[i]!.name}”是它自己的祖先` });
+      if (steps > skel.bones.length) throw new MeshFormatError({ en: `bone “${skel.bones[i]!.name}” is its own ancestor`, es: `el hueso «${skel.bones[i]!.name}» es su propio antecesor`, ru: `кость «${skel.bones[i]!.name}» оказалась своим же предком`, zh: `骨骼“${skel.bones[i]!.name}”是它自己的祖先` });
       p = skel.bones[p]!.parent;
     }
   }

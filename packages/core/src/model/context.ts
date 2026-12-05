@@ -190,7 +190,7 @@ export class ModContext {
     }
     this.originalFile = options.mod;
     for (const rec of options.mod?.records ?? []) {
-      if (this.deltas.has(rec.stringId)) throw new EditError({ en: `The mod has two records with id ${rec.stringId}`, ru: `В моде две записи с id ${rec.stringId}`, zh: `Mod 中有两条 ID 为 ${rec.stringId} 的记录` });
+      if (this.deltas.has(rec.stringId)) throw new EditError({ en: `The mod has two records with id ${rec.stringId}`, es: `El mod tiene dos registros con el id ${rec.stringId}`, ru: `В моде две записи с id ${rec.stringId}`, zh: `Mod 中有两条 ID 为 ${rec.stringId} 的记录` });
       this.deltas.set(rec.stringId, rec);
       this.originals.set(rec.stringId, rec);
       this.order.push(rec.stringId);
@@ -428,7 +428,7 @@ export class ModContext {
 
   /** Undo the last edit; returns it or undefined. */
   undo(): Changeset | undefined {
-    if (this.depth > 0) throw new EditError({ en: 'Cannot undo inside a transaction', ru: 'Нельзя отменять внутри транзакции', zh: '不能在事务内撤销' });
+    if (this.depth > 0) throw new EditError({ en: 'Cannot undo inside a transaction', ru: 'Нельзя отменять внутри транзакции', zh: '不能在事务内撤销', es: 'No se puede deshacer dentro de una transacción' });
     const cs = this.undoStack.pop();
     if (!cs) return undefined;
     this.revertOps(cs.ops);
@@ -437,7 +437,7 @@ export class ModContext {
   }
 
   redo(): Changeset | undefined {
-    if (this.depth > 0) throw new EditError({ en: 'Cannot redo inside a transaction', ru: 'Нельзя повторять внутри транзакции', zh: '不能在事务内重做' });
+    if (this.depth > 0) throw new EditError({ en: 'Cannot redo inside a transaction', ru: 'Нельзя повторять внутри транзакции', zh: '不能在事务内重做', es: 'No se puede rehacer dentro de una transacción' });
     const cs = this.redoStack.pop();
     if (!cs) return undefined;
     const changed: string[] = [];
@@ -461,8 +461,8 @@ export class ModContext {
    * active edit: EditError, nothing changes. Returns the undone ones (newest first).
    */
   undoTo(id: number): Changeset[] {
-    if (this.depth > 0) throw new EditError({ en: 'Cannot undo inside a transaction', ru: 'Нельзя отменять внутри транзакции', zh: '不能在事务内撤销' });
-    if (!this.undoStack.some((c) => c.id === id)) throw new EditError({ en: `Edit ${id} is not among the applied edits`, ru: `Правки ${id} нет среди действующих`, zh: `编辑 ${id} 不在已生效的编辑中` });
+    if (this.depth > 0) throw new EditError({ en: 'Cannot undo inside a transaction', ru: 'Нельзя отменять внутри транзакции', zh: '不能在事务内撤销', es: 'No se puede deshacer dentro de una transacción' });
+    if (!this.undoStack.some((c) => c.id === id)) throw new EditError({ en: `Edit ${id} is not among the applied edits`, es: `La edición ${id} no está entre las aplicadas`, ru: `Правки ${id} нет среди действующих`, zh: `编辑 ${id} 不在已生效的编辑中` });
     const out: Changeset[] = [];
     for (;;) {
       const cs = this.undo()!;
@@ -473,8 +473,8 @@ export class ModContext {
 
   /** Redo undone edits up to and including `id`. Returns the redone ones in order. */
   redoTo(id: number): Changeset[] {
-    if (this.depth > 0) throw new EditError({ en: 'Cannot redo inside a transaction', ru: 'Нельзя повторять внутри транзакции', zh: '不能在事务内重做' });
-    if (!this.redoStack.some((c) => c.id === id)) throw new EditError({ en: `Edit ${id} is not among the undone edits`, ru: `Правки ${id} нет среди отменённых`, zh: `编辑 ${id} 不在已撤销的编辑中` });
+    if (this.depth > 0) throw new EditError({ en: 'Cannot redo inside a transaction', ru: 'Нельзя повторять внутри транзакции', zh: '不能在事务内重做', es: 'No se puede rehacer dentro de una transacción' });
+    if (!this.redoStack.some((c) => c.id === id)) throw new EditError({ en: `Edit ${id} is not among the undone edits`, es: `La edición ${id} no está entre las deshechas`, ru: `Правки ${id} нет среди отменённых`, zh: `编辑 ${id} 不在已撤销的编辑中` });
     const out: Changeset[] = [];
     for (;;) {
       const cs = this.redo()!;
@@ -511,9 +511,9 @@ export class ModContext {
    * EditError, nothing changes. An edit already undone via undo has nothing to roll back.
    */
   rollbackChangeset(id: number): Changeset {
-    if (this.depth > 0) throw new EditError({ en: 'Cannot roll back inside a transaction', ru: 'Нельзя откатывать внутри транзакции', zh: '不能在事务内回滚' });
+    if (this.depth > 0) throw new EditError({ en: 'Cannot roll back inside a transaction', ru: 'Нельзя откатывать внутри транзакции', zh: '不能在事务内回滚', es: 'No se puede revertir dentro de una transacción' });
     const cs = this.findChangeset(id);
-    if (!cs) throw new EditError(this.redoStack.some((c) => c.id === id) ? { en: `Edit ${id} is already undone`, ru: `Правка ${id} уже отменена`, zh: `编辑 ${id} 已被撤销` } : { en: `Edit ${id} is not in the history`, ru: `Правки ${id} нет в истории`, zh: `历史中没有编辑 ${id}` });
+    if (!cs) throw new EditError(this.redoStack.some((c) => c.id === id) ? { en: `Edit ${id} is already undone`, es: `La edición ${id} ya está deshecha`, ru: `Правка ${id} уже отменена`, zh: `编辑 ${id} 已被撤销` } : { en: `Edit ${id} is not in the history`, es: `La edición ${id} no está en el historial`, ru: `Правки ${id} нет в истории`, zh: `历史中没有编辑 ${id}` });
     // State after the edit: the last operation for each record.
     const last = new Map<string, Slot | undefined>();
     let info: ModInfo | undefined;
@@ -523,7 +523,7 @@ export class ModContext {
     }
     const later = [...last].filter(([sid, after]) => this.deltas.get(sid) !== after?.delta).map(([sid]) => sid);
     if (info !== undefined && this.modInfo !== info) later.push('заголовок мода');
-    if (later.length > 0) throw new EditError({ en: `Cannot roll back “${cs.label}”: changed later: ${later.join(', ')}`, ru: `Нельзя откатить «${cs.label}»: позже изменены ${later.join(', ')}`, zh: `无法回滚 “${cs.label}”：之后又修改了 ${later.join('、')}` });
+    if (later.length > 0) throw new EditError({ en: `Cannot roll back “${cs.label}”: changed later: ${later.join(', ')}`, es: `No se puede revertir «${cs.label}»: se modificó después: ${later.join(', ')}`, ru: `Нельзя откатить «${cs.label}»: позже изменены ${later.join(', ')}`, zh: `无法回滚 “${cs.label}”：之后又修改了 ${later.join('、')}` });
     const next = this.nextChangesetId;
     this.transaction(`откат: ${cs.label}`, () => {
       for (const op of [...cs.ops].reverse()) {
@@ -532,7 +532,7 @@ export class ModContext {
       }
     });
     const done = this.undoStack.at(-1);
-    if (done?.id !== next) throw new EditError({ en: `Rolling back “${cs.label}” changed nothing`, ru: `Откат «${cs.label}» ничего не изменил`, zh: `回滚 “${cs.label}” 没有改变任何内容` });
+    if (done?.id !== next) throw new EditError({ en: `Rolling back “${cs.label}” changed nothing`, es: `Revertir «${cs.label}» no cambió nada`, ru: `Откат «${cs.label}» ничего не изменил`, zh: `回滚 “${cs.label}” 没有改变任何内容` });
     return done;
   }
 
@@ -618,7 +618,7 @@ export class ModContext {
 
   private require(stringId: string): GameRecord {
     const rec = this.get(stringId);
-    if (!rec) throw new EditError({ en: `No record ${stringId}`, ru: `Записи ${stringId} нет`, zh: `没有记录 ${stringId}` });
+    if (!rec) throw new EditError({ en: `No record ${stringId}`, es: `No existe el registro ${stringId}`, ru: `Записи ${stringId} нет`, zh: `没有记录 ${stringId}` });
     return rec;
   }
 
@@ -635,7 +635,7 @@ export class ModContext {
   }
 
   private checkFree(stringId: string): void {
-    if (this.has(stringId) || this.deltas.has(stringId)) throw new EditError({ en: `Record ${stringId} already exists`, ru: `Запись ${stringId} уже есть`, zh: `记录 ${stringId} 已存在` });
+    if (this.has(stringId) || this.deltas.has(stringId)) throw new EditError({ en: `Record ${stringId} already exists`, es: `El registro ${stringId} ya existe`, ru: `Запись ${stringId} уже есть`, zh: `记录 ${stringId} 已存在` });
   }
 
   /** Set the resulting value of a record: the difference with the lower layers goes into the mod. */
@@ -669,7 +669,7 @@ export class ModContext {
   editRecord(stringId: string, mutate: (draft: GameRecord) => void, label = `правка ${stringId}`): void {
     const draft = cloneRecord(this.require(stringId));
     mutate(draft);
-    if (draft.stringId !== stringId) throw new EditError({ en: 'The string id is changed with changeStringIds', ru: 'Строковый id меняется командой changeStringIds', zh: '字符串 ID 需用 changeStringIds 修改' });
+    if (draft.stringId !== stringId) throw new EditError({ en: 'The string id is changed with changeStringIds', ru: 'Строковый id меняется командой changeStringIds', zh: '字符串 ID 需用 changeStringIds 修改', es: 'El id de cadena se cambia con changeStringIds' });
     this.transaction(label, () => {
       this.putResolved(stringId, draft);
     });
@@ -898,13 +898,13 @@ export class ModContext {
    */
   changeStringIds(mapping: ReadonlyMap<string, string>): void {
     for (const [from, to] of mapping) {
-      if (this.status(from) !== 'new') throw new EditError({ en: `Only new records of the mod can change their id: ${from}`, ru: `Менять id можно только у новых записей мода: ${from}`, zh: `只有 Mod 的新记录可以修改 ID：${from}` });
+      if (this.status(from) !== 'new') throw new EditError({ en: `Only new records of the mod can change their id: ${from}`, es: `Solo los registros nuevos del mod pueden cambiar su id: ${from}`, ru: `Менять id можно только у новых записей мода: ${from}`, zh: `只有 Mod 的新记录可以修改 ID：${from}` });
       if (from !== to && (this.lowerEntries.has(to) || (this.deltas.has(to) && !mapping.has(to)))) {
-        throw new EditError({ en: `Id ${to} is already taken`, ru: `Id ${to} уже занят`, zh: `ID ${to} 已被占用` });
+        throw new EditError({ en: `Id ${to} is already taken`, es: `El id ${to} ya está ocupado`, ru: `Id ${to} уже занят`, zh: `ID ${to} 已被占用` });
       }
     }
     const targets = new Set(mapping.values());
-    if (targets.size !== mapping.size) throw new EditError({ en: 'Two ids are renamed to the same one', ru: 'Два id переименовываются в один', zh: '两个 ID 被重命名为同一个' });
+    if (targets.size !== mapping.size) throw new EditError({ en: 'Two ids are renamed to the same one', ru: 'Два id переименовываются в один', zh: '两个 ID 被重命名为同一个', es: 'Dos ids se renombran al mismo' });
     const remap = (s: string): string => mapping.get(s) ?? s;
     this.transaction('смена id', () => {
       const moved = [...mapping.keys()]

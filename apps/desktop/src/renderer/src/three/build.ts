@@ -45,6 +45,35 @@ async function skeletonOf(game: GameInstallInfo, path: string, missing: string[]
 
 const GREY = 0xb8b2a6;
 
+/**
+ * Kenshi's character shader samples the body texture on body vertices and a separate head texture
+ * on head vertices (their V is negative; the game shifts it by +1). Split one mesh into two
+ * materials by the sign of V so the face is not painted with the body atlas.
+ */
+function splitCharacterMaterial(mat: THREE.MeshLambertMaterial, head: boolean): void {
+  mat.customProgramCacheKey = () => (head ? 'kenshi-character-head' : 'kenshi-character-body');
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = `varying float vKenshiV;\n${shader.vertexShader}`;
+    shader.fragmentShader = `varying float vKenshiV;\n${shader.fragmentShader}`;
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <uv_vertex>',
+      `#include <uv_vertex>
+      vKenshiV = uv.y;
+      #ifdef USE_MAP
+        ${head ? 'vMapUv.y += 1.0;' : ''}
+      #endif
+      #ifdef USE_NORMALMAP
+        ${head ? 'vNormalMapUv.y += 1.0;' : ''}
+      #endif`,
+    );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      'void main() {',
+      `void main() {
+        if (vKenshiV ${head ? '>=' : '<'} 0.0) discard;`,
+    );
+  };
+}
+
 export async function buildModel(game: GameInstallInfo, model: RecordModel, options: { rig?: boolean } = {}): Promise<BuiltModel> {
   const group = new THREE.Group();
   group.name = model.sid;
@@ -52,11 +81,15 @@ export async function buildModel(game: GameInstallInfo, model: RecordModel, opti
   let triangles = 0;
   const rigs: Rig[] = [];
   const rigNotes: RigNote[] = [];
+  // Skin and fur in Kenshi are matte; the old metalness/roughness made every character look wet.
+  const character = model.type === 'RACE' || model.type === 'ANIMAL_CHARACTER';
+  const surface = character ? { roughness: 1, metalness: 0 } : { roughness: 0.85, metalness: 0.05 };
   const parts = await Promise.all(
     model.pieces.map(async (piece) => {
-      const [mesh, tex] = await Promise.all([
+      const [mesh, tex, headTex] = await Promise.all([
         loadMesh(game, piece.mesh).catch(() => null),
         piece.texture ? loadTexture(game, piece.texture) : Promise.resolve(null),
+        piece.headTexture ? loadTexture(game, piece.headTexture) : Promise.resolve(null),
       ]);
       let skeleton: OgreSkeleton | null = null;
       const extra: { skeleton: OgreSkeleton; path: string }[] = [];
@@ -68,15 +101,16 @@ export async function buildModel(game: GameInstallInfo, model: RecordModel, opti
             if (s) extra.push({ skeleton: s, path: a.skeleton });
           }
       }
-      return { piece, mesh, tex, skeleton, extra };
+      return { piece, mesh, tex, headTex, skeleton, extra };
     }),
   );
-  for (const { piece, mesh, tex, skeleton, extra } of parts) {
+  for (const { piece, mesh, tex, headTex, skeleton, extra } of parts) {
     if (!mesh) {
       missing.push(piece.mesh);
       continue;
     }
     if (piece.texture && !tex) missing.push(piece.texture);
+    if (piece.headTexture && !headTex) missing.push(piece.headTexture);
     let map: THREE.Texture | null = tex;
     if (map && piece.tile) {
       map = map.clone();
@@ -100,27 +134,54 @@ export async function buildModel(game: GameInstallInfo, model: RecordModel, opti
       }
     }
     for (const geo of meshGeometries(mesh, skeleton ?? undefined)) {
-      const colors = !map && geo.hasAttribute('color');
-      const mat = new THREE.MeshStandardMaterial({
-        color: map || colors ? 0xffffff : GREY,
-        map,
-        vertexColors: colors,
-        roughness: 0.85,
-        metalness: 0.05,
-        side: THREE.DoubleSide,
-      });
-      let m: THREE.Mesh;
-      if (rig && geo.userData['skinned']) {
-        const sm = new THREE.SkinnedMesh(geo, mat);
-        // Vertices and inverse bind matrices are both in model space: no extra bind transform.
-        sm.bind(rig.three, new THREE.Matrix4());
-        // The bounds are of the bind pose; a clip may leave them.
-        sm.frustumCulled = false;
-        m = sm;
-      } else m = new THREE.Mesh(geo, mat);
-      m.userData['source'] = piece.source;
-      holder.add(m);
       triangles += (geo.index?.count ?? 0) / 3;
+      const addMesh = (mat: THREE.Material): void => {
+        let m: THREE.Mesh;
+        if (rig && geo.userData['skinned']) {
+          const sm = new THREE.SkinnedMesh(geo, mat);
+          // Vertices and inverse bind matrices are both in model space: no extra bind transform.
+          sm.bind(rig.three, new THREE.Matrix4());
+          // The bounds are of the bind pose; a clip may leave them.
+          sm.frustumCulled = false;
+          m = sm;
+        } else m = new THREE.Mesh(geo, mat);
+        m.userData['source'] = piece.source;
+        holder.add(m);
+      };
+      if (map && headTex) {
+        // RACE: body vertices use the body atlas, head vertices use the HEAD texture with V + 1.
+        const bodyMat = new THREE.MeshLambertMaterial({
+          color: 0xffffff,
+          map,
+          side: THREE.DoubleSide,
+        });
+        const headMat = new THREE.MeshLambertMaterial({
+          color: 0xffffff,
+          map: headTex,
+          side: THREE.DoubleSide,
+        });
+        splitCharacterMaterial(bodyMat, false);
+        splitCharacterMaterial(headMat, true);
+        addMesh(bodyMat);
+        addMesh(headMat);
+      } else {
+        const colors = !map && geo.hasAttribute('color');
+        const mat = character
+          ? new THREE.MeshLambertMaterial({
+              color: map || colors ? 0xffffff : GREY,
+              map,
+              vertexColors: colors,
+              side: THREE.DoubleSide,
+            })
+          : new THREE.MeshStandardMaterial({
+              color: map || colors ? 0xffffff : GREY,
+              map,
+              vertexColors: colors,
+              ...surface,
+              side: THREE.DoubleSide,
+            });
+        addMesh(mat);
+      }
     }
     group.add(holder);
   }

@@ -5,7 +5,7 @@
  *
  * What is inside `out/beta/Cactus-<version>-win-x64.zip` (a single Cactus folder):
  * - Electron from node_modules, `electron.exe` renamed to `Cactus.exe`; of the Chromium
- *   locales only English and Russian are kept;
+ *   locales English, Russian and Spanish are kept;
  * - `resources/app` — the built app (`out/` of electron-vite) and package.json named
  *   «Cactus» (data folder: `%APPDATA%\Cactus`);
  * - `resources/app/node_modules/steamworks.js` — only its JS entry, licence and the Windows x64
@@ -80,12 +80,13 @@ rmSync(stage, { recursive: true, force: true });
 mkdirSync(stage, { recursive: true });
 const electronExe = createRequire(join(app, 'package.json'))('electron') as unknown as string;
 const dist = dirname(electronExe);
-const KEEP_LOCALES = new Set(['en-US.pak', 'ru.pak']);
+const KEEP_LOCALES = new Set(['en-US.pak', 'ru.pak', 'es.pak']);
 cpSync(dist, stage, {
   recursive: true,
   filter: (src) => {
     const rel = relative(dist, src);
     if (rel === join('resources', 'default_app.asar')) return false;
+    if (/\.log$/i.test(rel)) return false;
     if (dirname(rel) === 'locales' && !KEEP_LOCALES.has(basename(rel))) return false;
     return true;
   },
@@ -141,7 +142,12 @@ cpSync(mcpFile, join(stage, 'resources', 'mcp', 'kenshi-mcp.mjs'));
 rmSync(mcpOut, { recursive: true, force: true });
 
 const crlf = (s: string): string => s.replace(/\r\n/g, '\n').replace(/\n/g, '\r\n');
-const DOCS: Readonly<Record<string, string>> = { 'README_EN.txt': '_README.txt', 'README_RU.txt': '_ИНСТРУКЦИЯ.txt', 'LICENSE.txt': 'LICENSE.txt' };
+const DOCS: Readonly<Record<string, string>> = {
+  'README_EN.txt': '_README.txt',
+  'README_RU.txt': '_ИНСТРУКЦИЯ.txt',
+  'README_ES.txt': '_LEER_PRIMERO_.txt',
+  'LICENSE.txt': 'LICENSE.txt',
+};
 for (const [from, to] of Object.entries(DOCS)) {
   writeFileSync(join(stage, to), crlf(readFileSync(join(app, 'beta', from), 'utf8').replaceAll('{VERSION}', VERSION)));
 }

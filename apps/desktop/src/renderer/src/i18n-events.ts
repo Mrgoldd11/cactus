@@ -69,3 +69,26 @@ export const eventsZh: typeof eventsEn = {
   evNoMatch: '未找到',
   evOther: '其他',
 };
+
+export const eventsEs: typeof eventsEn = {
+  pwLabel: 'Suena cuando:',
+  pwWho: 'quién:',
+  pwVia: ['(vía paquete ', ')'],
+  pwViaHeir: ['(vía paquete ', ', lo hereda ', ')'],
+  pwNobody: 'nadie: el paquete no está asignado a nadie',
+  pwNobodyTip: 'Ningún personaje, escuadrón o facción tiene este paquete y ningún paquete lo hereda: el juego no lo dirá.',
+  pwNowhere: '⚠ en ningún paquete: el juego no lo dirá',
+  pwNowhereTip: 'El momento en que suena un diálogo es el número de evento en un paquete de diálogo (DIALOGUE_PACKAGE → dialogs). Este diálogo no está en ninguno.',
+  pwInDialog: ['en el diálogo ', ''],
+  pwMore: (n) => `y ${n} más`,
+  pwLess: 'plegar',
+  pwAnnouncement: 'anuncio del personaje',
+  pwTarget: 'Interlocutor:',
+  pwNoTarget: 'ninguno, habla solo',
+  pwNoEvents: 'sin eventos (todos los valores son 0 o 100)',
+  pwHelpTip: 'El juego elige los diálogos primero por evento, luego comprueba las condiciones y luego compara puntuaciones.',
+  evSearch: 'buscar…',
+  evSearchTip: 'Busca un evento por nombre, código EV_ o número. Enter elige el primer resultado.',
+  evNoMatch: 'nada encontrado',
+  evOther: 'Otro',
+};

@@ -25,3 +25,12 @@ export const dialogHelpZh: typeof dialogHelpEn = {
   dhUnusedData: '已加载的数据中未使用',
   dhCodeTip: '游戏数据中的原始写法',
 };
+
+export const dialogHelpEs: typeof dialogHelpEn = {
+  dhSearch: 'buscar…',
+  dhSearchTip: 'Busca por nombre, nombre en inglés o código (DC_…, DA_…). Enter elige el primer resultado.',
+  dhNoMatch: 'nada encontrado',
+  dhOther: 'Otro',
+  dhUnusedData: 'no aparece en los datos cargados',
+  dhCodeTip: 'Tal como está en los datos del juego',
+};

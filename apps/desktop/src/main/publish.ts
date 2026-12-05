@@ -207,9 +207,9 @@ async function choosePreview(deps: PublishDeps, e: IpcMainInvokeEvent): Promise<
   const win = BrowserWindow.fromWebContents(e.sender);
   const lg = deps.lang();
   const opts = {
-    title: pick(lg, { en: 'Preview picture', ru: 'Картинка предпросмотра', zh: '预览图片' }),
+    title: pick(lg, { en: 'Preview picture', ru: 'Картинка предпросмотра', zh: '预览图片', es: 'Imagen de vista previa' }),
     properties: ['openFile' as const],
-    filters: [{ name: pick(lg, { en: 'Pictures (PNG, JPEG, GIF)', ru: 'Картинки (PNG, JPEG, GIF)', zh: '图片（PNG、JPEG、GIF）' }), extensions: ['png', 'jpg', 'jpeg', 'gif'] }],
+    filters: [{ name: pick(lg, { en: 'Pictures (PNG, JPEG, GIF)', ru: 'Картинки (PNG, JPEG, GIF)', zh: '图片（PNG、JPEG、GIF）', es: 'Imágenes (PNG, JPEG, GIF)' }), extensions: ['png', 'jpg', 'jpeg', 'gif'] }],
   };
   const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
   const path = r.filePaths[0];

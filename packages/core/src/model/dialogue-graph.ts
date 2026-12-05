@@ -194,15 +194,15 @@ export function buildDialogueGraph(ctx: ModContext, stringId: string, options: D
     };
     if (n.missing) {
       node.missing = true;
-      issue('missing', { en: `record ${n.stringId} is missing`, ru: `нет записи ${n.stringId}`, zh: `没有记录 ${n.stringId}` });
+      issue('missing', { en: `record ${n.stringId} is missing`, es: `falta el registro ${n.stringId}`, ru: `нет записи ${n.stringId}`, zh: `没有记录 ${n.stringId}` });
     }
     if (n.noLines) {
       node.noLines = true;
-      issue('no-lines', { en: 'dialogue without lines — says nothing in the game', ru: 'диалог без реплик — в игре ничего не скажет', zh: '对话没有台词 — 在游戏中不会说任何话' });
+      issue('no-lines', { en: 'dialogue without lines — says nothing in the game', ru: 'диалог без реплик — в игре ничего не скажет', zh: '对话没有台词 — 在游戏中不会说任何话', es: 'diálogo sin líneas: no dice nada en el juego' });
     }
     if (n.truncated) {
       node.truncated = true;
-      issue('truncated', { en: 'not expanded further (node limit)', ru: 'дальше не развёрнуто (лимит узлов)', zh: '未继续展开（节点上限）' });
+      issue('truncated', { en: 'not expanded further (node limit)', ru: 'дальше не развёрнуто (лимит узлов)', zh: '未继续展开（节点上限）', es: 'no se expande más (límite de nodos)' });
     }
     return node;
   };
@@ -228,7 +228,7 @@ export function buildDialogueGraph(ctx: ModContext, stringId: string, options: D
       if (!target || target.issues.some((i) => i.kind === 'shadowed')) continue;
       const by = shortName(ctx, s.by, options.translation);
       const texts: UiText = {
-        en: `never chosen: sibling line “${by}” always fits, comes earlier and has a higher score`,
+        en: `never chosen: sibling line “${by}” always fits, comes earlier and has a higher score`, es: `nunca se elige: la línea hermana «${by}» siempre encaja, va antes y tiene mayor puntuación`,
         ru: `не будет выбрана: соседняя реплика «${by}» подходит всегда, стоит раньше, и очков у неё больше`,
         zh: `永远不会被选中：同级台词 “${by}” 始终适用、排在前面且分数更高`,
       };

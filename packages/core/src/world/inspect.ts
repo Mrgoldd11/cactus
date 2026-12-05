@@ -95,6 +95,7 @@ const INSIDE_WORDS: Record<string, { noRecord: string; notInData: string; from: 
   en: { noRecord: 'no record', notInData: 'no record in the data', from: 'from', changedBy: 'changed by', inMod: 'in the mod', inside: 'inside / references:', empty: 'empty', placed: 'placed objects', usedBy: 'used by', placedIn: 'placed in' },
   ru: { noRecord: 'записи нет', notInData: 'записи нет в данных', from: 'из', changedBy: 'меняют', inMod: 'в моде', inside: 'внутри / ссылки:', empty: 'пусто', placed: 'размещённые объекты', usedBy: 'кто ссылается', placedIn: 'размещён в' },
   zh: { noRecord: '无记录', notInData: '数据中无此记录', from: '来自', changedBy: '修改者', inMod: 'Mod 中', inside: '内部 / 引用：', empty: '空', placed: '放置的对象', usedBy: '被引用于', placedIn: '放置于' },
+  es: { noRecord: 'no hay registro', notInData: 'el registro no está en los datos', from: 'de', changedBy: 'modificado por', inMod: 'en el mod', inside: 'dentro / referencias:', empty: 'vacío', placed: 'objetos colocados', usedBy: 'usado por', placedIn: 'colocado en' },
 };
 
 function linkText(l: InsideLink, w: (typeof INSIDE_WORDS)[string]): string {

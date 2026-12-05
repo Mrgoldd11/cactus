@@ -26,6 +26,12 @@ export interface ModelPiece {
   /** Diffuse texture, if known. */
   texture?: string;
   normalMap?: string;
+  /**
+   * RACE: the head is a separate texture layer. Kenshi's character shader samples it with V + 1
+   * (head vertices have negative V), so the body texture must not cover the face.
+   */
+  headTexture?: string;
+  headNormalMap?: string;
   /** Texture tiling (MATERIAL_SPEC `tile X/Y`). */
   tile?: [number, number];
   offset?: Vec3;
@@ -227,7 +233,7 @@ function partPieces(ctx: ModContext, sid: string, base: Material | undefined, ou
   seen.add(sid);
   const part = ctx.get(sid);
   if (!part) {
-    out.notes.push({ en: `part ${sid}: no record`, ru: `часть ${sid}: записи нет`, zh: `部件 ${sid}：没有记录` });
+    out.notes.push({ en: `part ${sid}: no record`, es: `pieza ${sid}: no hay registro`, ru: `часть ${sid}: записи нет`, zh: `部件 ${sid}：没有记录` });
     return;
   }
   const mesh = file(part, 'phs or mesh');
@@ -246,7 +252,7 @@ function partPieces(ctx: ModContext, sid: string, base: Material | undefined, ou
     out.pieces.push(withMaterial(piece, own ?? base));
   } else if (mesh) {
     const name = ctx.name(sid) ?? sid;
-    out.notes.push({ en: `part ${name}: ${mesh} is not a .mesh, not shown`, ru: `часть ${name}: ${mesh} — не .mesh, не показываем`, zh: `部件 ${name}：${mesh} 不是 .mesh，不显示` });
+    out.notes.push({ en: `part ${name}: ${mesh} is not a .mesh, not shown`, es: `pieza ${name}: ${mesh} no es un .mesh, no se muestra`, ru: `часть ${name}: ${mesh} — не .mesh, не показываем`, zh: `部件 ${name}：${mesh} 不是 .mesh，不显示` });
   }
   // Parts can have their own nested parts.
   for (const r of chooseParts(refs(part, 'parts'))) partPieces(ctx, r.target, own ?? base, out, interior, seen);
@@ -303,7 +309,7 @@ function foliagePieces(rec: GameRecord, sid: string, out: RecordModel, modeField
       }
     }
     out.pieces.push(piece);
-  } else if (mesh) out.notes.push({ en: `${mesh} is not a .mesh, not shown`, ru: `${mesh} — не .mesh, не показываем`, zh: `${mesh} 不是 .mesh，不显示` });
+  } else if (mesh) out.notes.push({ en: `${mesh} is not a .mesh, not shown`, es: `${mesh} no es un .mesh, no se muestra`, ru: `${mesh} — не .mesh, не показываем`, zh: `${mesh} 不是 .mesh，不显示` });
   const leaves = file(rec, 'leaves mesh');
   if (isMesh(leaves)) {
     const piece: ModelPiece = { mesh: leaves, source: sid, field: 'leaves mesh' };
@@ -351,7 +357,7 @@ export function modelOfRecord(ctx: ModContext, sid: string, options: { interior?
   const type = rec ? itemTypeName(rec.type) : '';
   const out: RecordModel = { sid, type, pieces: [], notes: [] };
   if (!rec) {
-    out.notes.push({ en: 'no record', ru: 'записи нет', zh: '没有记录' });
+    out.notes.push({ en: 'no record', ru: 'записи нет', zh: '没有记录', es: 'no hay registro' });
     return out;
   }
   if (type === 'BUILDING' && options.shell === true) {
@@ -415,6 +421,18 @@ function racePieces(ctx: ModContext, rec: GameRecord, out: RecordModel, female: 
   if (tex) piece.texture = tex;
   const nrm = file(rec, `nm ${gender}`);
   if (nrm) piece.normalMap = nrm;
+  // The head mesh shares the body UV set, but its V is negative: the game adds 1 to V and samples
+  // a separate HEAD texture. Without it the face gets a random piece of the body atlas.
+  for (const r of refs(rec, `heads ${gender}`)) {
+    const head = ctx.get(r.target);
+    if (!head) continue;
+    const headTex = file(head, 'texture map');
+    if (!headTex) continue;
+    piece.headTexture = headTex;
+    const headNrm = file(head, 'normal map');
+    if (headNrm) piece.headNormalMap = headNrm;
+    break;
+  }
   const anims: AnimationSource[] = [];
   for (const r of refs(rec, 'animation files')) {
     const af = ctx.get(r.target);

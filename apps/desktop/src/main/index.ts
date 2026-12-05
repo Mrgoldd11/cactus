@@ -214,11 +214,11 @@ async function saveMod(e: IpcMainInvokeEvent, request: SaveRequest): Promise<Sav
     const lg = settings.lang;
     const options = {
       type: 'warning' as const,
-      buttons: pick(lg, { en: ['Write', 'Cancel'], ru: ['Записать', 'Отмена'], zh: ['写入', '取消'] }),
+      buttons: pick(lg, { en: ['Write', 'Cancel'], ru: ['Записать', 'Отмена'], zh: ['写入', '取消'], es: ['Escribir', 'Cancelar'] }),
       defaultId: 1,
       cancelId: 1,
-      title: pick(lg, { en: 'Writing to the game folder', ru: 'Запись в папку игры', zh: '写入游戏文件夹' }),
-      message: pick(lg, { en: 'The file will be written into the game or workshop folder:', ru: 'Файл будет записан в папку игры или мастерской:', zh: '文件将被写入游戏或创意工坊文件夹：' }),
+      title: pick(lg, { en: 'Writing to the game folder', ru: 'Запись в папку игры', zh: '写入游戏文件夹', es: 'Escritura en la carpeta del juego' }),
+      message: pick(lg, { en: 'The file will be written into the game or workshop folder:', ru: 'Файл будет записан в папку игры или мастерской:', zh: '文件将被写入游戏或创意工坊文件夹：', es: 'El archivo se escribirá en la carpeta del juego o del Taller de Steam:' }),
       detail: req.world?.length ? [req.path, ...req.world.map((f) => `leveldata/${f.path}`)].join('\n') : req.path,
     };
     const r = win ? await dialog.showMessageBox(win, options) : await dialog.showMessageBox(options);
@@ -272,12 +272,12 @@ async function copyModForEditing(e: IpcMainInvokeEvent, game: GameInstallInfo, p
   if (plan.error !== undefined) return { ok: false, cancelled: false, error: plan.errorText ? uiText(plan.errorText, lg) : plan.error };
   const options = {
     type: 'warning' as const,
-    buttons: pick(lg, { en: ['Copy', 'Cancel'], ru: ['Скопировать', 'Отмена'], zh: ['复制', '取消'] }),
+    buttons: pick(lg, { en: ['Copy', 'Cancel'], ru: ['Скопировать', 'Отмена'], zh: ['复制', '取消'], es: ['Copiar', 'Cancelar'] }),
     defaultId: 1,
     cancelId: 1,
-    title: pick(lg, { en: 'Copy the mod for editing', ru: 'Копия мода для правки', zh: '复制 Mod 以便编辑' }),
-    message: pick(lg, { en: 'Workshop mods are never changed: Steam overwrites them on update. Copy the mod into the game folder and edit the copy?', ru: 'Мод из мастерской не меняем: Steam перезапишет его при обновлении. Скопировать мод в папку игры и править копию?', zh: '创意工坊的 Mod 不会被修改：Steam 在更新时会覆盖它。要把 Mod 复制到游戏文件夹并编辑副本吗？' }),
-    detail: [`${pick(lg, { en: 'From', ru: 'Откуда', zh: '来源' })}: ${plan.source}`, `${pick(lg, { en: 'To', ru: 'Куда', zh: '目标' })}: ${plan.dest}`, '', ...plan.warningTexts.map((w) => uiText(w, lg))].join('\n'),
+    title: pick(lg, { en: 'Copy the mod for editing', ru: 'Копия мода для правки', zh: '复制 Mod 以便编辑', es: 'Copiar el mod para editarlo' }),
+    message: pick(lg, { en: 'Workshop mods are never changed: Steam overwrites them on update. Copy the mod into the game folder and edit the copy?', ru: 'Мод из мастерской не меняем: Steam перезапишет его при обновлении. Скопировать мод в папку игры и править копию?', zh: '创意工坊的 Mod 不会被修改：Steam 在更新时会覆盖它。要把 Mod 复制到游戏文件夹并编辑副本吗？', es: 'Los mods del Taller de Steam nunca se modifican: Steam los sobrescribe al actualizarse. ¿Copiar el mod a la carpeta del juego y editar la copia?' }),
+    detail: [`${pick(lg, { en: 'From', ru: 'Откуда', zh: '来源', es: 'Origen' })}: ${plan.source}`, `${pick(lg, { en: 'To', ru: 'Куда', zh: '目标', es: 'Destino' })}: ${plan.dest}`, '', ...plan.warningTexts.map((w) => uiText(w, lg))].join('\n'),
   };
   const win = windowOf(e);
   const r = win ? await dialog.showMessageBox(win, options) : await dialog.showMessageBox(options);
@@ -299,11 +299,11 @@ async function saveModOrder(e: IpcMainInvokeEvent, game: GameInstallInfo, names:
   if (changes.length === 0) return { ok: true, path: join(game.kenshi, 'data', 'mods.cfg'), changed: false };
   const options = {
     type: 'warning' as const,
-    buttons: pick(lg, { en: ['Write', 'Cancel'], ru: ['Записать', 'Отмена'], zh: ['写入', '取消'] }),
+    buttons: pick(lg, { en: ['Write', 'Cancel'], ru: ['Записать', 'Отмена'], zh: ['写入', '取消'], es: ['Escribir', 'Cancelar'] }),
     defaultId: 1,
     cancelId: 1,
-    title: pick(lg, { en: 'Mod load order', ru: 'Порядок загрузки модов', zh: 'Mod 加载顺序' }),
-    message: pick(lg, { en: 'Write the new order into the game file mods.cfg? The game and launcher must be closed; a copy of the old file is kept next to it.', ru: 'Записать новый порядок в файл игры mods.cfg? Игра и лаунчер должны быть закрыты; рядом останется копия прежнего файла.', zh: '要把新的顺序写入游戏文件 mods.cfg 吗？游戏和启动器必须处于关闭状态；旧文件的副本会保留在旁边。' }),
+    title: pick(lg, { en: 'Mod load order', ru: 'Порядок загрузки модов', zh: 'Mod 加载顺序', es: 'Orden de carga de los mods' }),
+    message: pick(lg, { en: 'Write the new order into the game file mods.cfg? The game and launcher must be closed; a copy of the old file is kept next to it.', ru: 'Записать новый порядок в файл игры mods.cfg? Игра и лаунчер должны быть закрыты; рядом останется копия прежнего файла.', zh: '要把新的顺序写入游戏文件 mods.cfg 吗？游戏和启动器必须处于关闭状态；旧文件的副本会保留在旁边。', es: '¿Escribir el nuevo orden en el archivo del juego mods.cfg? El juego y el lanzador deben estar cerrados; se conservará una copia del archivo anterior junto a él.' }),
     detail: [join(game.kenshi, 'data', 'mods.cfg'), '', ...changes.slice(0, 30), ...(changes.length > 30 ? [`… +${changes.length - 30}`] : [])].join('\n'),
   };
   const win = windowOf(e);
@@ -410,11 +410,11 @@ async function exportBackup(e: IpcMainInvokeEvent, ref: ModRef, id: string): Pro
     const lg = settings.lang;
     const options = {
       type: 'warning' as const,
-      buttons: pick(lg, { en: ['Write', 'Cancel'], ru: ['Записать', 'Отмена'], zh: ['写入', '取消'] }),
+      buttons: pick(lg, { en: ['Write', 'Cancel'], ru: ['Записать', 'Отмена'], zh: ['写入', '取消'], es: ['Escribir', 'Cancelar'] }),
       defaultId: 1,
       cancelId: 1,
-      title: pick(lg, { en: 'Writing to the game folder', ru: 'Запись в папку игры', zh: '写入游戏文件夹' }),
-      message: pick(lg, { en: 'The file will be written into the game folder:', ru: 'Файл будет записан в папку игры:', zh: '文件将被写入游戏文件夹：' }),
+      title: pick(lg, { en: 'Writing to the game folder', ru: 'Запись в папку игры', zh: '写入游戏文件夹', es: 'Escritura en la carpeta del juego' }),
+      message: pick(lg, { en: 'The file will be written into the game folder:', ru: 'Файл будет записан в папку игры:', zh: '文件将被写入游戏文件夹：', es: 'El archivo se escribirá en la carpeta del juego:' }),
       detail: path,
     };
     const c = win ? await dialog.showMessageBox(win, options) : await dialog.showMessageBox(options);
@@ -593,10 +593,10 @@ function createWindow(): void {
     const choice = dialog.showMessageBoxSync(win, {
       type: 'question',
       title: 'Cactus',
-      buttons: pick(lg, { en: ['Close without saving', 'Cancel'], ru: ['Закрыть без сохранения', 'Отмена'], zh: ['不保存并关闭', '取消'] }),
+      buttons: pick(lg, { en: ['Close without saving', 'Cancel'], ru: ['Закрыть без сохранения', 'Отмена'], zh: ['不保存并关闭', '取消'], es: ['Cerrar sin guardar', 'Cancelar'] }),
       defaultId: 1,
       cancelId: 1,
-      message: pick(lg, { en: `“${title}” has unsaved changes.`, ru: `В «${title}» есть несохранённые изменения.`, zh: `“${title}”有未保存的更改。` }),
+      message: pick(lg, { en: `“${title}” has unsaved changes.`, ru: `В «${title}» есть несохранённые изменения.`, zh: `“${title}”有未保存的更改。`, es: `«${title}» tiene cambios sin guardar.` }),
     });
     if (choice !== 0) e.preventDefault();
     else {

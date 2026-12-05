@@ -16,14 +16,14 @@ function about(lang: Lang): void {
   const v = process.versions;
   const options = {
     type: 'info' as const,
-    title: pick(lang, { en: 'About', ru: 'О программе', zh: '关于' }),
+    title: pick(lang, { en: 'About', ru: 'О программе', zh: '关于', es: 'Acerca de' }),
     message: `${APP_TITLE} ${app.getVersion()}`,
     detail: [
-      pick(lang, { en: 'Kenshi mod editor.', ru: 'Редактор модов Kenshi.', zh: 'Kenshi Mod 编辑器。' }),
-      pick(lang, { en: 'Free mod editor, open source under GPLv3: see LICENSE.txt next to Cactus.exe.', ru: 'Свободный редактор модов, открытый код под GPLv3: LICENSE.txt рядом с Cactus.exe.', zh: '免费的模组编辑器，GPLv3 开源：条款见 Cactus.exe 旁的 LICENSE.txt。' }),
+      pick(lang, { en: 'Kenshi mod editor.', ru: 'Редактор модов Kenshi.', zh: 'Kenshi Mod 编辑器。', es: 'Editor de mods para Kenshi.' }),
+      pick(lang, { en: 'Free mod editor, open source under GPLv3: see LICENSE.txt next to Cactus.exe.', ru: 'Свободный редактор модов, открытый код под GPLv3: LICENSE.txt рядом с Cactus.exe.', zh: '免费的模组编辑器，GPLv3 开源：条款见 Cactus.exe 旁的 LICENSE.txt。', es: 'Editor de mods gratuito, código abierto bajo GPLv3: consulta LICENSE.txt junto a Cactus.exe.' }),
       '',
       `Electron ${v.electron}, Chromium ${v.chrome}, Node ${v.node}`,
-      `${pick(lang, { en: 'Log', ru: 'Журнал', zh: '日志' })}: ${logFile() ?? '—'}`,
+      `${pick(lang, { en: 'Log', ru: 'Журнал', zh: '日志', es: 'Registro' })}: ${logFile() ?? '—'}`,
     ].join('\n'),
     buttons: ['OK'],
   };
@@ -50,8 +50,8 @@ function connectAi(lang: Lang): void {
   const codeCmd = `claude mcp add kenshi --scope user ${env}-- ${[m.command, ...m.args].map(quoteArg).join(' ')}`;
   const options = {
     type: 'info' as const,
-    title: pick(lang, { en: 'Connect AI (MCP)', ru: 'Подключить ИИ (MCP)', zh: '连接 AI (MCP)' }),
-    message: pick(lang, { en: 'MCP server setup for Claude', ru: 'Настройка MCP-сервера для Claude', zh: '为 Claude 配置 MCP 服务器' }),
+    title: pick(lang, { en: 'Connect AI (MCP)', ru: 'Подключить ИИ (MCP)', zh: '连接 AI (MCP)', es: 'Conectar IA (MCP)' }),
+    message: pick(lang, { en: 'MCP server setup for Claude', ru: 'Настройка MCP-сервера для Claude', zh: '为 Claude 配置 MCP 服务器', es: 'Configuración del servidor MCP para Claude' }),
     detail: pick(lang, { en: [
         'Claude Desktop: Settings → Developer → Edit Config, paste into claude_desktop_config.json (if mcpServers already exists, add only the "kenshi" block):',
         desktopJson,
@@ -70,8 +70,14 @@ function connectAi(lang: Lang): void {
         'Claude Code（在终端中）：',
         codeCmd,
         '然后重启 Claude。',
+      ], es: [
+        'Claude Desktop: Ajustes → Developer → Edit Config, pega en claude_desktop_config.json (si allí ya hay mcpServers, añade solo el bloque "kenshi"):',
+        desktopJson,
+        'Claude Code (en una terminal):',
+        codeCmd,
+        'Después, reinicia Claude.',
       ] }).join('\n\n'),
-    buttons: pick(lang, { en: ['Copy for Claude Desktop', 'Copy for Claude Code', 'Close'], ru: ['Копировать для Claude Desktop', 'Копировать для Claude Code', 'Закрыть'], zh: ['复制给 Claude Desktop', '复制给 Claude Code', '关闭'] }),
+    buttons: pick(lang, { en: ['Copy for Claude Desktop', 'Copy for Claude Code', 'Close'], ru: ['Копировать для Claude Desktop', 'Копировать для Claude Code', 'Закрыть'], zh: ['复制给 Claude Desktop', '复制给 Claude Code', '关闭'], es: ['Copiar para Claude Desktop', 'Copiar para Claude Code', 'Cerrar'] }),
     defaultId: 0,
     cancelId: 2,
   };
@@ -147,7 +153,28 @@ const menuZh: MenuStrings = {
   connectAi: '连接 AI (MCP)…',
   about: '关于',
 };
-const MENU: Readonly<Record<Lang, MenuStrings>> = { en: menuEn, ru: menuRu, zh: menuZh };
+const menuEs: MenuStrings = {
+  file: 'Archivo',
+  quit: 'Salir',
+  edit: 'Edición',
+  undo: 'Deshacer',
+  redo: 'Rehacer',
+  cut: 'Cortar',
+  copy: 'Copiar',
+  paste: 'Pegar',
+  selectAll: 'Seleccionar todo',
+  view: 'Ver',
+  resetZoom: 'Tamaño real',
+  zoomIn: 'Acercar',
+  zoomOut: 'Alejar',
+  fullScreen: 'Pantalla completa',
+  devTools: 'Herramientas de desarrollo',
+  help: 'Ayuda',
+  logFolder: 'Abrir carpeta de registros',
+  connectAi: 'Conectar IA (MCP)…',
+  about: 'Acerca de',
+};
+const MENU: Readonly<Record<Lang, MenuStrings>> = { en: menuEn, ru: menuRu, zh: menuZh, es: menuEs };
 
 export function buildMenu(lang: Lang): void {
   const m = MENU[lang];

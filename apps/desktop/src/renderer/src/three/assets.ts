@@ -18,12 +18,17 @@ function key(game: GameInstallInfo, path: string): string {
   return `${game.kenshi}|${path.toLowerCase()}`;
 }
 
+function textureKey(game: GameInstallInfo, path: string, normal: boolean): string {
+  return `${key(game, path)}|${normal ? 'normal' : 'color'}`;
+}
+
 /** Drop a cached file (it was just copied or replaced on disk): the next load reads it again. */
 export function forgetAsset(game: GameInstallInfo, path: string): void {
   const k = key(game, path);
   meshes.delete(k);
   skeletons.delete(k);
-  textures.delete(k);
+  textures.delete(textureKey(game, path, false));
+  textures.delete(textureKey(game, path, true));
 }
 
 /** Model from the game folder; null — no file. Parse error — exception. */
@@ -50,14 +55,33 @@ export function loadSkeleton(game: GameInstallInfo, path: string): Promise<OgreS
   return p;
 }
 
+/**
+ * Kenshi normal maps store X in alpha and Y in green; three.js expects a standard RGB tangent
+ * normal. Build that texture and keep it linear (normal maps must not be sRGB-decoded).
+ */
+function normalFrom(img: { width: number; height: number; rgba: Uint8Array }): Uint8Array {
+  const out = new Uint8Array(img.width * img.height * 4);
+  for (let i = 0; i < img.width * img.height; i++) {
+    const x = (img.rgba[i * 4 + 3]! / 255) * 2 - 1;
+    const y = (img.rgba[i * 4 + 1]! / 255) * 2 - 1;
+    const z = Math.sqrt(Math.max(0, 1 - x * x - y * y));
+    out[i * 4] = Math.round((x + 1) * 127.5);
+    out[i * 4 + 1] = Math.round((y + 1) * 127.5);
+    out[i * 4 + 2] = Math.round((z + 1) * 127.5);
+    out[i * 4 + 3] = 255;
+  }
+  return out;
+}
+
 /** DDS bytes → three.js texture; null — the format cannot be read. */
-function textureFrom(bytes: Uint8Array): THREE.Texture | null {
+function textureFrom(bytes: Uint8Array, normal = false): THREE.Texture | null {
   try {
     const img = decodeDds(bytes, { maxSize: TEXTURE_MAX });
-    const tex = new THREE.DataTexture(img.rgba, img.width, img.height, THREE.RGBAFormat);
+    const data = normal ? normalFrom(img) : img.rgba;
+    const tex = new THREE.DataTexture(data, img.width, img.height, THREE.RGBAFormat);
     // DDS stores rows top to bottom, and Ogre UVs count v from the top — no flip needed.
     tex.flipY = false;
-    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.colorSpace = normal ? THREE.NoColorSpace : THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.magFilter = THREE.LinearFilter;
@@ -72,11 +96,11 @@ function textureFrom(bytes: Uint8Array): THREE.Texture | null {
 }
 
 /** Texture from the game folder; null — no file or the format cannot be read. */
-export function loadTexture(game: GameInstallInfo, path: string): Promise<THREE.Texture | null> {
-  const k = key(game, path);
+export function loadTexture(game: GameInstallInfo, path: string, normal = false): Promise<THREE.Texture | null> {
+  const k = textureKey(game, path, normal);
   let p = textures.get(k);
   if (!p) {
-    p = window.kedit.readGameAsset(game, path).then((bytes) => (bytes ? textureFrom(bytes) : null));
+    p = window.kedit.readGameAsset(game, path).then((bytes) => (bytes ? textureFrom(bytes, normal) : null));
     textures.set(k, p);
   }
   return p;
@@ -99,7 +123,7 @@ export function primeAssets(game: GameInstallInfo, dir: string, files: readonly 
     const k = key(game, `${dir}/${f.name}`);
     if (/\.mesh$/i.test(f.name)) meshes.set(k, Promise.resolve(safe(() => parseOgreMesh(f.bytes))));
     else if (/\.skeleton$/i.test(f.name)) skeletons.set(k, Promise.resolve(safe(() => parseOgreSkeleton(f.bytes))));
-    else textures.set(k, Promise.resolve(textureFrom(f.bytes)));
+    else textures.set(textureKey(game, `${dir}/${f.name}`, false), Promise.resolve(textureFrom(f.bytes)));
   }
 }
 

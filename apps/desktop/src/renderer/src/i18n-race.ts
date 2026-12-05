@@ -152,3 +152,56 @@ export const raceZh: typeof raceEn = {
   nrIntro: '新种族是样板的完整副本（身体、头部、发型、动画……），使用自己的名称，作为一个撤销步骤加入你的 Mod。兼容（护甲、对话、种族组、开局）由向导在下一步设置。',
   nrDone: (name) => `已创建种族“${name}”（一个撤销步骤）`,
 };
+
+export const raceEs: typeof raceEn = {
+  panel_raceCompat: 'Compatibilidad',
+  raceCompatHint: 'Haz que una raza nueva funcione como una existente: armaduras y ropa, armas, diálogos, grupos de razas, inicios, configuración del cuerpo. Vista previa primero; un solo deshacer.',
+  rcOpen: 'Compatibilidad de raza…',
+  rcOpenTip: 'Asistente: añade una raza nueva en todos los sitios donde se usa la raza de ejemplo (armaduras, diálogos, animaciones…)',
+  rcRace: 'Mi raza',
+  rcLike: 'funciona como',
+  rcPick: '— elige una raza —',
+  rcNoRaces: 'No hay razas (registros RACE) en los datos.',
+  rcIntro:
+    'Elige tu raza y una raza de ejemplo. El asistente encuentra todos los sitios donde se usa el ejemplo —quién puede llevar armaduras y ropa, bonificaciones de daño de las armas, condiciones de diálogo, grupos de razas del editor de personajes, escenarios de inicio— y lo que lleva la propia raza de ejemplo (anatomía de combate, extremidades, objetivos de IA, cabezas, pelos, archivos de animación). Los cambios marcados entran en tu mod como un solo paso de deshacer; fuera de tu mod no cambia nada.',
+  rcGroupOff: 'desactivado por defecto',
+  rcGroupCount: (on, all) => `${on} de ${all}`,
+  rcToggleGroup: 'Marcar o desmarcar todo el grupo',
+  rcRecord: 'Registro',
+  rcField: 'Campo',
+  rcBefore: 'Antes',
+  rcAfter: 'Después',
+  rcFrom: 'Origen',
+  rcContextOnly: (mod) => `del mod de contexto ${mod}, que no es una dependencia de tu mod: sin él en el juego, este cambio no apunta a nada`,
+  rcContextNote: (n) =>
+    `${n} registros vienen de mods de contexto que no son dependencias de tu mod. Están desmarcados: márcalos solo si añades esos mods como dependencias.`,
+  rcInfo: (n) => `Sin cambios: ${n} personajes y escuadrones tienen el ejemplo como única raza (eso sustituiría la raza, no la añadiría).`,
+  rcAlready: (n) => `Ya hecho: ${n} lugares ya incluyen tu raza.`,
+  rcNothing: 'Nada que hacer: tu raza ya está en todos los sitios donde está la raza de ejemplo.',
+  rcApply: (n) => `Aplicar (${n})`,
+  rcApplyTip: 'Añadir los cambios marcados a tu mod como un solo paso de deshacer',
+  rcSkeletonChecking: 'Comprobando los esqueletos de las mallas de la raza…',
+  rcDone: (n) => `Compatibilidad de raza: ${n} cambios aplicados (un paso de deshacer)`,
+  rcSwap: 'Intercambiar',
+  rcSwapTip: 'Intercambiar «Mi raza» y «funciona como»',
+  rcUnused: (sample) =>
+    `Nada que hacer: la raza de ejemplo «${sample}» no se usa en ningún otro sitio (ni armaduras, ni diálogos, ni grupos de razas, ni inicios), y tu raza ya tiene todo lo que lleva el propio ejemplo.`,
+  rcUnusedOwn: (sample) =>
+    `La raza de ejemplo «${sample}» no se usa en ningún otro sitio (ni armaduras, ni diálogos, ni grupos de razas, ni inicios). Abajo solo está lo que se puede copiar del propio ejemplo a tu raza.`,
+  rcSwapHint: (race, sample, n) =>
+    `Puede que las razas estén al revés: «${race}» se usa en ${n} lugares. Si «${sample}» debe funcionar como «${race}», intercámbialas con «⇄ Intercambiar».`,
+  nrOpen: 'Raza nueva basada en…',
+  nrOpenTip: 'Crear tu propia raza como copia de una existente con un nombre nuevo y configurar su compatibilidad',
+  nrTitle: 'Raza nueva basada en…',
+  nrSample: 'Raza de ejemplo',
+  nrName: 'Nombre de la raza nueva',
+  nrNamePlaceholder: 'por ejemplo, Pueblo Musgo',
+  nrNoSample: 'Elige una raza de ejemplo',
+  nrSameAsSample: 'El nombre es igual al de la raza de ejemplo',
+  nrTaken: (race) => `Otra raza ya tiene este nombre: ${race}`,
+  nrCompat: 'Configurar la compatibilidad ahora',
+  nrCompatTip: 'Abrir el asistente «Compatibilidad de raza» con la raza nueva y el ejemplo ya elegidos',
+  nrIntro:
+    'La raza nueva es una copia completa del ejemplo (cuerpo, cabezas, pelos, animaciones…) con su propio nombre y se añade a tu mod como un solo paso de deshacer. La compatibilidad (armaduras, diálogos, grupos de razas, inicios) la configura el asistente en el paso siguiente.',
+  nrDone: (name) => `Raza «${name}» creada (un paso de deshacer)`,
+};

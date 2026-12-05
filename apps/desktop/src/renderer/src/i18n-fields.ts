@@ -28,3 +28,13 @@ export const fieldsZh: typeof fieldsEn = {
   fieldNoDescription: 'fcs.def 中没有此字段的说明。',
   fieldHelpEmpty: '为空',
 };
+
+export const fieldsEs: typeof fieldsEn = {
+  refEmpty: 'vacío',
+  refPick: 'Elegir…',
+  refCount: (n: number): string => (n === 1 ? '1 registro' : `${n} registros`),
+  refPickTip: 'Añadir un registro a esta lista',
+  fieldHelpNone: 'Selecciona un campo para ver qué hace.',
+  fieldNoDescription: 'fcs.def no tiene descripción para este campo.',
+  fieldHelpEmpty: 'Vacío',
+};

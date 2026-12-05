@@ -114,13 +114,13 @@ export interface ParseWarning {
 }
 
 /** Warning text in every interface language; `message` of the warning is its English one. */
-export function warnText(en: string, ru: string, zh: string): UiText {
-  return { en, ru, zh };
+export function warnText(en: string, ru: string, zh: string, es?: string): UiText {
+  return { en, ru, zh, ...(es !== undefined ? { es } : {}) };
 }
 
 /** `message` and `texts` of a warning at once. */
-export function warnTexts(en: string, ru: string, zh: string): { message: string; texts: UiText } {
-  return { message: en, texts: warnText(en, ru, zh) };
+export function warnTexts(en: string, ru: string, zh: string, es?: string): { message: string; texts: UiText } {
+  return { message: en, texts: warnText(en, ru, zh, es) };
 }
 
 export interface FcsDef {
@@ -157,7 +157,7 @@ function parseFieldValue(raw: string, name: string, line: number): FieldDef | Ui
   let quoted: string | undefined;
   if (rest.startsWith('"')) {
     const end = rest.indexOf('"', 1);
-    if (end < 0) return warnText('unclosed quote in the value', 'незакрытая кавычка в значении', '值中的引号未闭合');
+    if (end < 0) return warnText('unclosed quote in the value', 'незакрытая кавычка в значении', '值中的引号未闭合', 'comilla sin cerrar en el valor');
     quoted = rest.slice(1, end);
     token = '';
     rest = rest.slice(end + 1);
@@ -192,7 +192,7 @@ function parseFieldValue(raw: string, name: string, line: number): FieldDef | Ui
   if (rest.length > 0) {
     const first = rest.indexOf('"');
     const last = rest.lastIndexOf('"');
-    if (first !== 0 || last <= first) return warnText(`could not parse the end of the value: ${rest}`, `не разобран хвост значения: ${rest}`, `无法解析值的结尾：${rest}`);
+    if (first !== 0 || last <= first) return warnText(`could not parse the end of the value: ${rest}`, `не разобран хвост значения: ${rest}`, `无法解析值的结尾：${rest}`, `no se pudo interpretar el final del valor: ${rest}`);
     def.description = unescapeDescription(rest.slice(first + 1, last));
   }
 
@@ -237,10 +237,10 @@ function parseFieldValue(raw: string, name: string, line: number): FieldDef | Ui
       if (groups.length === 1) def.refDefaults = groups[0]!;
     }
   } else {
-    return warnText(`unknown value “${token}”`, `неизвестное значение «${token}»`, `未知的值“${token}”`);
+    return warnText(`unknown value “${token}”`, `неизвестное значение «${token}»`, `未知的值“${token}”`, `valor desconocido «${token}»`);
   }
   if (def.kind !== 'reference' && def.kind !== 'instance' && groups.length > 0) {
-    return warnText('brackets on a field that is not a reference', 'скобки у поля, которое не является ссылкой', '非引用字段带有括号');
+    return warnText('brackets on a field that is not a reference', 'скобки у поля, которое не является ссылкой', '非引用字段带有括号', 'corchetes en un campo que no es una referencia');
   }
   return def;
 }
@@ -275,7 +275,7 @@ export function parseFcsDef(text: string): FcsDef {
       return;
     }
     if (!current) {
-      warn(warnText('line before the first section', 'строка до первой секции', '第一个分节之前的行'));
+      warn(warnText('line before the first section', 'строка до первой секции', '第一个分节之前的行', 'línea antes de la primera sección'));
       return;
     }
 
@@ -295,7 +295,7 @@ export function parseFcsDef(text: string): FcsDef {
 
     const colon = line.indexOf(':');
     if (colon < 0) {
-      warn(warnText('line without a colon', 'строка без двоеточия', '没有冒号的行'));
+      warn(warnText('line without a colon', 'строка без двоеточия', '没有冒号的行', 'línea sin dos puntos'));
       return;
     }
     const name = line.slice(0, colon).trim();
@@ -313,7 +313,7 @@ export function parseFcsDef(text: string): FcsDef {
     if (name === 'TRANSLATE') {
       const m = /^(\w+)(?:\s+if\s+(.+))?$/.exec(value);
       if (!m) {
-        warn(warnText('could not parse the TRANSLATE rule', 'не разобрано правило TRANSLATE', '无法解析 TRANSLATE 规则'));
+        warn(warnText('could not parse the TRANSLATE rule', 'не разобрано правило TRANSLATE', '无法解析 TRANSLATE 规则', 'no se pudo interpretar la regla TRANSLATE'));
         return;
       }
       const rule: TranslateRule = { mode: m[1]!, line: lineNo };

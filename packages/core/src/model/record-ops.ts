@@ -166,7 +166,7 @@ export function diffRecord(lower: GameRecord, desired: GameRecord, previous?: Ga
     const want = scalarMap(desired, dict);
     for (const k of lo.keys()) {
       if (!want.has(k)) throw new LayerDiffError({
-          en: `Field ${dict}:${k} of record ${desired.stringId} is in the lower layers and cannot be removed`,
+          en: `Field ${dict}:${k} of record ${desired.stringId} is in the lower layers and cannot be removed`, es: `El campo ${dict}:${k} del registro ${desired.stringId} está en las capas inferiores y no se puede quitar`,
           ru: `Поле ${dict}:${k} записи ${desired.stringId} есть в нижних слоях, его нельзя убрать`,
           zh: `记录 ${desired.stringId} 的字段 ${dict}:${k} 在下层中存在，无法删除`,
         });
@@ -191,7 +191,7 @@ export function diffRecord(lower: GameRecord, desired: GameRecord, previous?: Ga
   }
   for (const k of lower.instances.keys()) {
     if (!desired.instances.has(k)) throw new LayerDiffError({
-        en: `Object ${k} of record ${desired.stringId} is in the lower layers and cannot be removed`,
+        en: `Object ${k} of record ${desired.stringId} is in the lower layers and cannot be removed`, es: `El objeto ${k} del registro ${desired.stringId} está en las capas inferiores y no se puede quitar`,
         ru: `Объект ${k} записи ${desired.stringId} есть в нижних слоях, его нельзя убрать`,
         zh: `记录 ${desired.stringId} 的对象 ${k} 在下层中存在，无法删除`,
       });

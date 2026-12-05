@@ -59,14 +59,14 @@ export interface DialogPickUsage extends DialogEnumUsage {
   refs: Map<string, number>;
 }
 
-const tx = (en: string, ru: string, zh: string): UiText => ({ en, ru, zh });
+const tx = (en: string, ru: string, zh: string, es: string): UiText => ({ en, ru, zh, es });
 
 /** Groups the picker adds to the condition / effect groups of `dialog-help.ts`. */
 export const DIALOG_PICK_GROUP_LABELS: Readonly<Record<string, UiText>> = {
-  common: tx('Often used', 'Часто нужные', '常用'),
-  items: tx('Items', 'Предметы', '物品'),
-  world: tx('World', 'Мир', '世界'),
-  other: tx('Other', 'Прочие', '其他'),
+  common: tx('Often used', 'Часто нужные', '常用', 'De uso frecuente'),
+  items: tx('Items', 'Предметы', '物品', 'Objetos'),
+  world: tx('World', 'Мир', '世界', 'Mundo'),
+  other: tx('Other', 'Прочие', '其他', 'Otros'),
 };
 
 /** Picker group of each reference category of DIALOGUE / DIALOGUE_LINE. */

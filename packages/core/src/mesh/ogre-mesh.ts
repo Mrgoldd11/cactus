@@ -137,7 +137,7 @@ function readGeometry(r: Reader): MeshGeometry {
       const bind = r.u16();
       const size = r.u16();
       const data = r.chunk();
-      if (data.id !== M_GEOMETRY_VERTEX_BUFFER_DATA) throw new MeshFormatError({ en: `expected vertex data, got block 0x${data.id.toString(16)}`, ru: `ждали данные вершин, а блок 0x${data.id.toString(16)}`, zh: `应为顶点数据，实际为数据块 0x${data.id.toString(16)}` });
+      if (data.id !== M_GEOMETRY_VERTEX_BUFFER_DATA) throw new MeshFormatError({ en: `expected vertex data, got block 0x${data.id.toString(16)}`, es: `se esperaban datos de vértices, pero hay un bloque 0x${data.id.toString(16)}`, ru: `ждали данные вершин, а блок 0x${data.id.toString(16)}`, zh: `应为顶点数据，实际为数据块 0x${data.id.toString(16)}` });
       buffers.set(bind, { size, data: r.slice(size * vertexCount) });
     } else break;
   }
@@ -180,7 +180,7 @@ function decodeVertices(vertexCount: number, elements: readonly Element[], buffe
       geo.colors = out;
     }
   }
-  if (!havePos && vertexCount > 0) throw new MeshFormatError({ en: 'the geometry has no float3 vertex positions', ru: 'у геометрии нет позиций вершин float3', zh: '几何体没有 float3 顶点位置' });
+  if (!havePos && vertexCount > 0) throw new MeshFormatError({ en: 'the geometry has no float3 vertex positions', ru: 'у геометрии нет позиций вершин float3', zh: '几何体没有 float3 顶点位置', es: 'la geometría no tiene posiciones de vértice float3' });
   return geo;
 }
 
@@ -203,11 +203,11 @@ function readSubmesh(r: Reader, shared: MeshGeometry | undefined, sharedBones: A
   }
   let geometry: MeshGeometry;
   if (useShared) {
-    if (!shared) throw new MeshFormatError({ en: `submesh “${material}” uses shared geometry, but there is none`, ru: `подмодель «${material}» берёт общую геометрию, а её нет`, zh: `子网格“${material}”使用共享几何体，但它不存在` });
+    if (!shared) throw new MeshFormatError({ en: `submesh “${material}” uses shared geometry, but there is none`, es: `la submalla «${material}» usa geometría compartida, pero no hay ninguna`, ru: `подмодель «${material}» берёт общую геометрию, а её нет`, zh: `子网格“${material}”使用共享几何体，但它不存在` });
     geometry = shared;
   } else {
     const c = r.chunk();
-    if (c.id !== M_GEOMETRY) throw new MeshFormatError({ en: `submesh “${material}” has no geometry (block 0x${c.id.toString(16)})`, ru: `у подмодели «${material}» нет геометрии (блок 0x${c.id.toString(16)})`, zh: `子网格“${material}”没有几何体（数据块 0x${c.id.toString(16)}）` });
+    if (c.id !== M_GEOMETRY) throw new MeshFormatError({ en: `submesh “${material}” has no geometry (block 0x${c.id.toString(16)})`, es: `la submalla «${material}» no tiene geometría (bloque 0x${c.id.toString(16)})`, ru: `у подмодели «${material}» нет геометрии (блок 0x${c.id.toString(16)})`, zh: `子网格“${material}”没有几何体（数据块 0x${c.id.toString(16)}）` });
     geometry = readGeometry(r);
   }
   let operation = OP_TRIANGLE_LIST;
@@ -227,7 +227,7 @@ function readSubmesh(r: Reader, shared: MeshGeometry | undefined, sharedBones: A
     } else break;
   }
   for (const i of indices)
-    if (i >= geometry.vertexCount) throw new MeshFormatError({ en: `index ${i} is out of the vertex range (${geometry.vertexCount}) in “${material}”`, ru: `индекс ${i} за пределами вершин (${geometry.vertexCount}) у «${material}»`, zh: `“${material}”中的索引 ${i} 超出顶点范围（${geometry.vertexCount}）` });
+    if (i >= geometry.vertexCount) throw new MeshFormatError({ en: `index ${i} is out of the vertex range (${geometry.vertexCount}) in “${material}”`, es: `el índice ${i} está fuera del rango de vértices (${geometry.vertexCount}) en «${material}»`, ru: `индекс ${i} за пределами вершин (${geometry.vertexCount}) у «${material}»`, zh: `“${material}”中的索引 ${i} 超出顶点范围（${geometry.vertexCount}）` });
   if (!useShared && bones.vertex.length > 0) geometry.skin = buildSkin(geometry.vertexCount, bones);
   return { material, operation, geometry, indices };
 }
@@ -241,7 +241,7 @@ function buildSkin(vertexCount: number, a: Assignments): MeshSkin {
   for (let i = 0; i < a.vertex.length; i++) {
     const v = a.vertex[i]!;
     const w = a.weight[i]!;
-    if (v >= vertexCount) throw new MeshFormatError({ en: `bone weight for vertex ${v}, but there are only ${vertexCount}`, ru: `вес кости для вершины ${v}, а вершин всего ${vertexCount}`, zh: `顶点 ${v} 有骨骼权重，但只有 ${vertexCount} 个顶点` });
+    if (v >= vertexCount) throw new MeshFormatError({ en: `bone weight for vertex ${v}, but there are only ${vertexCount}`, es: `peso de hueso para el vértice ${v}, pero solo hay ${vertexCount} vértices`, ru: `вес кости для вершины ${v}, а вершин всего ${vertexCount}`, zh: `顶点 ${v} 有骨骼权重，但只有 ${vertexCount} 个顶点` });
     if (!(w > 0)) continue;
     const base = v * SKIN_SLOTS;
     if (used[v]! < SKIN_SLOTS) {
@@ -279,14 +279,14 @@ export function parseOgreMesh(bytes: Uint8Array): OgreMesh {
   const head = r.u16();
   if (head !== M_HEADER) throw new MeshFormatError(
       head === 0x0010
-        ? { en: 'big-endian models are not supported', ru: 'модель big-endian не поддерживается', zh: '不支持 big-endian 模型' }
-        : { en: 'this is not an Ogre model (.mesh)', ru: 'это не модель Ogre (.mesh)', zh: '这不是 Ogre 模型（.mesh）' },
+        ? { en: 'big-endian models are not supported', ru: 'модель big-endian не поддерживается', zh: '不支持 big-endian 模型', es: 'los modelos big-endian no son compatibles' }
+        : { en: 'this is not an Ogre model (.mesh)', ru: 'это не модель Ogre (.mesh)', zh: '这不是 Ogre 模型（.mesh）', es: 'esto no es un modelo Ogre (.mesh)' },
     );
   const version = r.line();
-  if (!version.startsWith('[MeshSerializer_v')) throw new MeshFormatError({ en: `unknown version “${version}”`, ru: `неизвестная версия «${version}»`, zh: `未知版本“${version}”` });
+  if (!version.startsWith('[MeshSerializer_v')) throw new MeshFormatError({ en: `unknown version “${version}”`, es: `versión desconocida «${version}»`, ru: `неизвестная версия «${version}»`, zh: `未知版本“${version}”` });
   const mesh: OgreMesh = { version, submeshes: [], bounds: { min: [0, 0, 0], max: [0, 0, 0] } };
   const top = r.chunk();
-  if (top.id !== M_MESH) throw new MeshFormatError({ en: `expected the mesh block, got 0x${top.id.toString(16)}`, ru: `ждали блок модели, а 0x${top.id.toString(16)}`, zh: `应为网格数据块，实际为 0x${top.id.toString(16)}` });
+  if (top.id !== M_MESH) throw new MeshFormatError({ en: `expected the mesh block, got 0x${top.id.toString(16)}`, es: `se esperaba el bloque de malla, pero hay 0x${top.id.toString(16)}`, ru: `ждали блок модели, а 0x${top.id.toString(16)}`, zh: `应为网格数据块，实际为 0x${top.id.toString(16)}` });
   r.bool(); // skeletallyAnimated
   let shared: MeshGeometry | undefined;
   const sharedBones = new Assignments();

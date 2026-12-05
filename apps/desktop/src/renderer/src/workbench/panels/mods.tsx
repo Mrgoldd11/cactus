@@ -9,9 +9,21 @@
  * asks for confirmation (it is a game file), checks that the game is closed, and keeps a copy.
  */
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { applyModsCfgChange, describeOrderChange, isVanillaLayer, modIndex, placeMod, type ModPlace } from '@kenshi-editor/core';
+import {
+  applyModsCfgChange,
+  checkDependencies,
+  describeOrderChange,
+  isVanillaLayer,
+  modIndex,
+  placeMod,
+  sortByDependencies,
+  uiText,
+  type DependencyIssue,
+  type DependencySort,
+  type ModPlace,
+} from '@kenshi-editor/core';
 import type { GameInstallInfo, ModEntry } from '../../../../shared/api.ts';
-import { errorText, type Strings, useT } from '../../i18n.ts';
+import { errorText, useLang, type Strings, useT } from '../../i18n.ts';
 import { useProjectVersion } from '../../hooks.ts';
 import type { Project } from '../../project.ts';
 import { registerPanel } from '../registry.ts';
@@ -75,6 +87,11 @@ type Filter = 'all' | 'enabled' | 'context';
 
 type OrderMsg = { text: string; error?: boolean };
 
+/** `A.mod → B.mod → A.mod`: a dependency cycle for display. */
+function cyclePath(cycle: readonly string[]): string {
+  return [...cycle, cycle[0]!].join(' → ');
+}
+
 /** `mods.cfg` order: the written one (`saved`) and the edit draft (`order`). */
 function useModOrder(game: GameInstallInfo): {
   saved: string[] | undefined;
@@ -124,6 +141,11 @@ function ModsPanel(): ReactNode {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [busy, setBusy] = useState(false);
+  const lang = useLang();
+  const [depsShown, setDepsShown] = useState(false);
+  const [sortPreview, setSortPreview] = useState<{ from: readonly string[]; sort: DependencySort }>();
+  const [sortApplied, setSortApplied] = useState(false);
+  const [highlight, setHighlight] = useState<string>();
   // Choice before «Apply»: file names in the context.
   const current = project.contextMods;
   const [picked, setPicked] = useState<string[]>(current);
@@ -149,12 +171,46 @@ function ModsPanel(): ReactNode {
     return list.sort((a, b) => rank(a) - rank(b) || a.fileName.localeCompare(b.fileName));
   }, [mods, query, filter, pickedSet, project, order]);
   const orderChanges = saved && order ? describeOrderChange(saved, order).length : 0;
+  // Pure recalculation: the draft order and the installed headers, never the disk.
+  const depsReport = useMemo(() => (mods && order ? checkDependencies(mods, order) : undefined), [mods, order]);
+  const depsDisabled = !mods || !order || busy;
+  // A preview belongs to the order it was calculated from; any manual edit makes it stale.
+  const sort = sortPreview && sortPreview.from === order ? sortPreview.sort : undefined;
+  const sortUnsolved = depsReport?.issues.some((i) => i.code === 'missing' || i.code === 'disabled') ?? false;
+
+  const changeOrder = (next: string[]): void => {
+    setSortPreview(undefined);
+    setSortApplied(false);
+    setOrder(next);
+  };
+  const checkDeps = (): void => {
+    setDepsShown(true);
+  };
+  const previewSort = (): void => {
+    if (!mods || !order) return;
+    setDepsShown(true);
+    setSortApplied(false);
+    setSortPreview({ from: order, sort: sortByDependencies(mods, order) });
+  };
+  const applySort = (): void => {
+    if (!mods || !order) return;
+    const r = sortByDependencies(mods, order);
+    if (r.cycles.length > 0 || r.moved.length === 0) return;
+    setSortPreview(undefined);
+    setSortApplied(true);
+    setOrder(r.order);
+  };
+  const focusIssue = (issue: DependencyIssue): void => {
+    setQuery(issue.mod);
+    setFilter('all');
+    setHighlight(issue.mod.toLowerCase());
+  };
 
   const placeIn = (name: string, place: ModPlace): void => {
-    if (order) setOrder(placeMod(order, name, place));
+    if (order) changeOrder(placeMod(order, name, place));
   };
   const setInGame = (name: string, on: boolean): void => {
-    if (order) setOrder(applyModsCfgChange(order, on ? { op: 'enable', name } : { op: 'disable', name }));
+    if (order) changeOrder(applyModsCfgChange(order, on ? { op: 'enable', name } : { op: 'disable', name }));
   };
   const onDrop = (e: DragEvent, target: string): void => {
     e.preventDefault();
@@ -205,7 +261,10 @@ function ModsPanel(): ReactNode {
           type="search"
           placeholder={t.modsSearch}
           value={query}
-          onChange={(e) => { setQuery(e.target.value); }}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setHighlight(undefined);
+          }}
           data-testid="mods-panel-search"
         />
         <select value={filter} onChange={(e) => { setFilter(e.target.value as Filter); }} data-testid="mods-panel-filter">
@@ -245,7 +304,7 @@ function ModsPanel(): ReactNode {
           <button className="small primary" onClick={() => void saveOrder()} disabled={busy} title={t.modsOrderSaveTip} data-testid="mods-order-save">
             {t.modsOrderSave}
           </button>
-          <button className="small" onClick={() => { if (saved) setOrder(saved); }} disabled={busy} data-testid="mods-order-reset">
+          <button className="small" onClick={() => { if (saved) changeOrder(saved); }} disabled={busy} data-testid="mods-order-reset">
             {t.modsOrderReset}
           </button>
         </div>
@@ -255,6 +314,80 @@ function ModsPanel(): ReactNode {
           {orderMsg.text}
         </div>
       )}
+      <div className="deps-block" data-testid="deps-block">
+        <div className="mods-panel-bar">
+          <button className="small" onClick={checkDeps} disabled={depsDisabled} title={t.depsCheckTip} data-testid="deps-check">
+            {t.depsCheck}
+          </button>
+          <button className="small" onClick={previewSort} disabled={depsDisabled} title={t.depsSortTip} data-testid="deps-sort">
+            {t.depsSort}
+          </button>
+        </div>
+        {depsShown && depsReport && (
+          <div
+            className={`deps-summary ${depsReport.ok ? 'ok' : depsReport.errors > 0 ? 'bad' : 'warn'}`}
+            data-testid="deps-summary"
+          >
+            {depsReport.ok ? t.depsOk : t.depsSummary(depsReport.errors, depsReport.warnings)}
+          </div>
+        )}
+        {depsShown && depsReport && !depsReport.ok && (
+          <ul className="issues deps-list" data-testid="deps-list">
+            {depsReport.issues.map((issue, i) => {
+              const text = uiText(issue.message, lang);
+              const severity = issue.severity === 'error' ? t.depsSeverityError : t.depsSeverityWarning;
+              return (
+                <li key={`${issue.code}:${issue.mod}:${issue.dependency ?? ''}:${i}`} className={issue.severity}>
+                  <button
+                    className="link deps-issue"
+                    onClick={() => { focusIssue(issue); }}
+                    title={t.depsIssueTip}
+                    aria-label={`${severity}: ${text}`}
+                  >
+                    <span className="deps-mark" aria-hidden="true">{issue.severity === 'error' ? '✖' : '⚠'}</span>{' '}
+                    {text}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {sort && (
+          <div className="deps-preview" data-testid="deps-sort-preview">
+            {sort.cycles.length > 0 ? (
+              <>
+                <div className="error">{t.depsSortCycles}</div>
+                <ul className="deps-list deps-cycles">
+                  {sort.cycles.map((cycle) => (
+                    <li key={cycle.join('|')} className="mono">{cyclePath(cycle)}</li>
+                  ))}
+                </ul>
+              </>
+            ) : sort.moved.length === 0 ? (
+              <div className="muted">{t.depsSortNoChange}</div>
+            ) : (
+              <>
+                <div>{t.depsSortMoves(sort.moved.length)}</div>
+                <ul className="deps-list deps-moves">
+                  {sort.moved.map((m) => (
+                    <li key={`${m.name}:${m.from}`}>{t.depsMove(m.name, m.from + 1, m.to + 1)}</li>
+                  ))}
+                </ul>
+                <div className="muted">{t.depsSortDraftOnly}</div>
+                <div>
+                  <button className="small primary" onClick={applySort} title={t.depsSortApplyTip} data-testid="deps-sort-apply">
+                    {t.depsSortApply}
+                  </button>
+                </div>
+              </>
+            )}
+            {sortUnsolved && <div className="muted deps-sort-note">{t.depsSortSkipLine}</div>}
+          </div>
+        )}
+        {sortApplied && orderChanges > 0 && (
+          <div className="deps-applied" data-testid="deps-sort-applied">{t.depsSortApplied}</div>
+        )}
+      </div>
       {error !== undefined && <div className="error">{error}</div>}
       {mods === undefined && error === undefined ? (
         <div className="muted">{t.loading}</div>
@@ -287,10 +420,11 @@ function ModsPanel(): ReactNode {
                 const wasAt = saved ? modIndex(saved, m.fileName) : -1;
                 const canOrder = !m.shadowedBy && !busy && order !== undefined;
                 const last = (order?.length ?? 0) - 1;
+                const hit = highlight === m.fileName.toLowerCase();
                 return (
                   <tr
                     key={m.path}
-                    className={m.shadowedBy ? 'muted' : undefined}
+                    className={[m.shadowedBy ? 'muted' : '', hit ? 'deps-hit' : ''].filter((s) => s !== '').join(' ') || undefined}
                     title={m.shadowedBy ? `${t.modsShadowed}: ${m.shadowedBy}` : (m.error ?? m.path)}
                     draggable={canOrder && inGame}
                     onDragStart={(e) => {
