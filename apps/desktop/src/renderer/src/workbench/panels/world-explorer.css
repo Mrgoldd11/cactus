@@ -1,0 +1,69 @@
+.wx-side, .wx-tree {
+  width: min(358px, 52%);
+  min-width: 0;
+  flex: none;
+  padding: 10px 12px;
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.wx-tree:not([hidden]) { display: flex; flex-direction: column; gap: 9px; }
+.wx-tree input, .wx-section input[type=search] { width: 100%; padding: 5px 7px; }
+.wx-tree .vlist { margin: 0 -6px; }
+.wx-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+.wx-filters button[aria-pressed=true], button.wx-entry[aria-pressed=true] {
+  background: var(--sel);
+  border-color: var(--accent);
+}
+.wx-tree .wx-entry, .wx-tree .wx-group {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1px 9px;
+  text-align: left;
+  border-color: transparent;
+  border-radius: 0;
+}
+.wx-tree .wx-group {
+  height: 34px;
+  margin-top: 4px;
+  background: var(--bg3);
+  font-weight: 600;
+}
+.wx-entry { background: transparent; padding-left: 21px !important; }
+.wx-tree .wx-entry:hover, .wx-tree .wx-group:hover { background: var(--sel); }
+.wx-tree button span { overflow: hidden; text-overflow: ellipsis; }
+.wx-entry small { display: block; font-variant-numeric: tabular-nums; }
+.wx-tree em, .wx-card em {
+  color: #efc587;
+  font-size: 12px;
+  font-style: normal;
+  padding-left: 5px;
+}
+.wx-title { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+.wx-card table { margin-left: -6px; }
+.wx-card a, .wx-section button.link { color: #9dcafd; }
+.wx-card a:hover, .wx-section button.link:hover { color: #fff; }
+.wx-card small, .wx-tree small, .wx-note { color: #b2b9c3; font-size: 12px; }
+.wx-section {
+  border-top: 1px solid var(--border);
+  padding: 9px 0;
+  line-height: 1.5;
+}
+.wx-section summary { cursor: pointer; font-weight: 600; }
+.wx-section summary:hover { color: #9dcafd; }
+.wx-section summary::marker { color: #94a8be; }
+.wx-section > summary small { margin-left: 6px; font-weight: normal; }
+.wx-section .wx-stock { padding: 4px 0 0 6px; }
+.wx-section .wx-stock > summary { font-weight: 400; }
+.wx-note { margin: 3px 0 6px; }
+.wx-line, .wx-member { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.wx-member { min-height: 26px; }
+.wx-member small { margin-left: auto; flex: none; }
+.wx-locations { display: flex; flex-wrap: wrap; gap: 3px; max-width: 43%; justify-content: flex-end; }
+.wx-stock .wx-member { padding: 3px 0; border-top: 1px solid var(--border); }
+.wx-stock .wx-member .link { white-space: normal; }
+.wx-links { display: flex; flex-wrap: wrap; gap: 3px 10px; padding: 4px 0 8px; }

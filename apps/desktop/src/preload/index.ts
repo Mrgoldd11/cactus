@@ -33,18 +33,41 @@ const api: KeditApi = {
   getSettings: () => ipcRenderer.invoke(IPC.getSettings),
   setSettings: (patch) => ipcRenderer.invoke(IPC.setSettings, patch),
   autosave: (ref, bytes) => ipcRenderer.invoke(IPC.autosave, ref, bytes),
+  autosaveProject: (ref, snapshot) => ipcRenderer.invoke(IPC.autosaveProject, ref, snapshot),
   autosaveClear: (ref) => ipcRenderer.invoke(IPC.autosaveClear, ref),
   findRecovery: (ref) => ipcRenderer.invoke(IPC.findRecovery, ref),
   readAutosave: (ref) => ipcRenderer.invoke(IPC.readAutosave, ref),
+  readAutosaveProject: (ref) => ipcRenderer.invoke(IPC.readAutosaveProject, ref),
   keepAutosave: (ref) => ipcRenderer.invoke(IPC.keepAutosave, ref),
   listBackups: (ref) => ipcRenderer.invoke(IPC.listBackups, ref),
   readBackup: (ref, id) => ipcRenderer.invoke(IPC.readBackup, ref, id),
+  readBackupProject: (ref, id) => ipcRenderer.invoke(IPC.readBackupProject, ref, id),
   addRestorePoint: (ref, bytes) => ipcRenderer.invoke(IPC.addRestorePoint, ref, bytes),
+  addRestorePointProject: (ref, snapshot) => ipcRenderer.invoke(IPC.addRestorePointProject, ref, snapshot),
   exportBackup: (ref, id) => ipcRenderer.invoke(IPC.exportBackup, ref, id),
   readIgnoreList: (ref) => ipcRenderer.invoke(IPC.readIgnoreList, ref),
   writeIgnoreList: (ref, keys) => ipcRenderer.invoke(IPC.writeIgnoreList, ref, keys),
   setDirty: (dirty, title) => {
     ipcRenderer.send(IPC.setDirty, dirty, title);
+  },
+  onBeforeClose: (handler) => {
+    const listener = (_e: unknown, requestId: number): void => {
+      void (async () => {
+        try {
+          await handler();
+        } finally {
+          ipcRenderer.send(IPC.beforeCloseDone, requestId);
+        }
+      })();
+    };
+    ipcRenderer.removeAllListeners(IPC.beforeClose);
+    ipcRenderer.on(IPC.beforeClose, listener);
+    return () => {
+      ipcRenderer.removeListener(IPC.beforeClose, listener);
+    };
+  },
+  beforeCloseDone: (requestId) => {
+    ipcRenderer.send(IPC.beforeCloseDone, requestId);
   },
   onLiveRequest: (handler) => {
     ipcRenderer.removeAllListeners(IPC.liveRequest);

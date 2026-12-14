@@ -104,7 +104,7 @@ export async function runBuild(ws: Workspace, req: BuildRequest, log: (line: str
     };
     ctx = await (mod.default as BuildScript)(env);
   }
-  saveModContext(ctx, outPath);
+  saveModContext(ctx, outPath, { dataDir: ws.dataDir, onBackupError: (error) => { log(ws.backupWarning(error)); } });
   // The table is appended only after the mod was written successfully.
   if (ids) finishStableIds(ids, idsPath, (t) => { log(ws.t(t)); });
   return { ctx, outPath, bytes: statSync(outPath).size };

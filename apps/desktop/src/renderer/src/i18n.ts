@@ -199,6 +199,7 @@ const en = {
   saved: 'Saved',
   saveCancelled: 'Save cancelled',
   saveFailed: 'Save failed',
+  saveStale: 'The mod changed on disk while it was open. Reopen it before saving, or use “Save as…”.',
   saveWorkshop: 'This file is in the Steam workshop — it is never changed. Copy the mod for editing (button above) and save the copy.',
   workshopBanner: (id: string | undefined) =>
     `Workshop mod${id !== undefined ? ` #${id}` : ''}: the original is read-only (Steam overwrites it on update). To change it, edit a copy in the game's mods folder.`,
@@ -818,6 +819,7 @@ const ru: Strings = {
   saved: 'Сохранено',
   saveCancelled: 'Сохранение отменено',
   saveFailed: 'Не удалось сохранить',
+  saveStale: 'Мод изменился на диске, пока был открыт. Откройте его заново или сохраните через «Сохранить как…».',
   saveWorkshop: 'Файл в мастерской Steam — его не меняем никогда. Сделайте копию для правки (кнопка выше) и сохраняйте копию.',
   workshopBanner: (id) =>
     `Мод из мастерской${id !== undefined ? ` №${id}` : ''}: оригинал только для чтения (Steam перезапишет его при обновлении). Чтобы менять — правьте копию в папке mods игры.`,

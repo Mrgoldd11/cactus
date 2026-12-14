@@ -301,7 +301,7 @@ const INTERIOR_STRINGS: Record<Lang, InteriorStrings> = { en, ru, zh, es };
 const PLACE_TYPES = ['BUILDING', 'ITEM_PLACEMENT_GROUP'];
 
 /** Request to open an interior (the «Inside» button in a world building card): building and layout name. */
-export const interiorRequest = new ValueStore<{ building: string; layout?: string } | undefined>(undefined);
+export const interiorRequest = new ValueStore<{ building: string; layout?: string; key?: string } | undefined>(undefined);
 
 const EDIT_KEY = 'kedit.interior.edit';
 const GRID_STEPS = [0, 1, 5, 10, 25, 50];
@@ -441,8 +441,8 @@ function InteriorPanel({ def, params }: PanelProps): ReactNode {
     }
     const req = request;
     if (req && req.building === sid) {
-      interiorRequest.set(undefined);
       const byName = req.layout ? layouts.find((l) => !l.exterior && l.name.toLowerCase() === req.layout!.toLowerCase()) : undefined;
+      if (!req.key || !byName) interiorRequest.set(undefined);
       if (byName) {
         setLayout(byName.sid);
         return;
@@ -496,6 +496,16 @@ function InteriorPanel({ def, params }: PanelProps): ReactNode {
   useEffect(() => {
     view.current?.setFloorView({ floors, floor: shownFloor, floorOf, stray });
   }, [floors, shownFloor, floorOf, stray]);
+
+  // Wait for the requested layout to sync before selecting a specific instance on its floor.
+  useEffect(() => {
+    if (!request?.key || request.building !== sid || current?.exterior || !current || current.name.toLowerCase() !== request.layout?.toLowerCase()) return;
+    interiorRequest.set(undefined);
+    const floor = floorOf.get(request.key);
+    if (floor === undefined) return;
+    setFloorPick(floor);
+    view.current?.select(request.key);
+  }, [request, sid, current, floorOf]);
 
   // Selected in 3D: the list item comes into sight.
   useEffect(() => {

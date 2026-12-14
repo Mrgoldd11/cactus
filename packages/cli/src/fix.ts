@@ -97,7 +97,7 @@ export function runValidateFix(ws: Workspace, ctx: ModContext, r: FixRequest, li
     return 0;
   }
   applyFixPlan(ctx, plan);
-  saveModContext(ctx, path);
+  saveModContext(ctx, path, { dataDir: ws.dataDir, onBackupError: (error) => { out(ws.backupWarning(error)); } });
   out(written(ws, ctx, path));
   return 0;
 }
@@ -118,7 +118,7 @@ export function runCleanup(ws: Workspace, ctx: ModContext, r: CleanupRequest, li
     return 0;
   }
   applyCleanup(ctx, items);
-  saveModContext(ctx, path);
+  saveModContext(ctx, path, { dataDir: ws.dataDir, onBackupError: (error) => { out(ws.backupWarning(error)); } });
   out(written(ws, ctx, path));
   return 0;
 }

@@ -162,6 +162,21 @@ describe('world edits in a mod', () => {
     ]);
   });
 
+  it('restores an autosave over the on-disk mod and keeps it dirty until saved', () => {
+    const disk = modZone();
+    const recovered = modZone();
+    recovered.file.records[0]!.instances.set('2-base', { target: 'WALL', position: [170, 0, 250], rotation: [1, 0, 0, 0], states: [] });
+    const ed = new WorldEdits([vanilla(), disk], 'My Mod.mod');
+    expect(ed.isDirty()).toBe(false);
+    ed.restore([{ layer: 'My Mod.mod', path: ZONE, file: recovered.file }]);
+    expect(ed.isDirty()).toBe(true);
+    expect(ed.dirtyFiles()).toEqual([ZONE]);
+    expect(ed.instance(ZONE, '0-buildinglist', '2-base')!.position).toEqual([170, 0, 250]);
+    ed.markSaved();
+    expect(ed.isDirty()).toBe(false);
+    expect(ed.dirtyFiles()).toEqual([]);
+  });
+
   it('an error in a transaction rolls back its edits', () => {
     const ed = new WorldEdits([vanilla()], 'My Mod.mod');
     expect(() => {

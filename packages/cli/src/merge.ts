@@ -13,13 +13,14 @@ import {
   planMerge,
   rejectMerge,
   selectMergeChanges,
+  serializeMergeStore,
   unrejectMerge,
   validateMod,
   type MergeChoice,
   type MergeKind,
   type ModContext,
 } from '@kenshi-editor/core';
-import { detectLevelData, isInGameFolders, isInWorkshop, loadMergeLedger, readMergeSource, saveMergeLedger, saveModContext } from '@kenshi-editor/core/node';
+import { detectLevelData, isInGameFolders, isInWorkshop, loadMergeLedger, mergeStorePath, readMergeSource, saveModContext } from '@kenshi-editor/core/node';
 import { UsageError, type Workspace } from './workspace.ts';
 
 export interface MergeRequest {
@@ -91,7 +92,9 @@ function merge(ws: Workspace, ctx: ModContext, r: MergeRequest, limit: number, o
   if (r.reject.length > 0 || r.unreject.length > 0) {
     const done = rejectMerge(ctx, source, ledger, r.reject, options);
     unrejectMerge(ledger, source, r.unreject);
-    saveMergeLedger(ctx, ledger, target);
+    const mergeStore = serializeMergeStore(ledger.store(ctx));
+    saveModContext(ctx, target, { dataDir: ws.dataDir, mergeStore, onBackupError: (error) => { out(ws.backupWarning(error)); } });
+    ledger.commit(ctx);
     out(ws.t({ en: `rejected ${done.length}, restored ${r.unreject.length}: decisions written to the file next to ${basename(target)}`, ru: `отклонено ${done.length}, возвращено ${r.unreject.length}: решения записаны в файл рядом с ${basename(target)}` }));
   }
 
@@ -117,8 +120,9 @@ function merge(ws: Workspace, ctx: ModContext, r: MergeRequest, limit: number, o
     out(ws.t({ en: 'nothing to change: the file is not written', ru: 'менять нечего: файл не записан' }));
     return 0;
   }
-  saveModContext(ctx, target);
-  const ledgerPath = saveMergeLedger(ctx, ledger, target);
+  saveModContext(ctx, target, { dataDir: ws.dataDir, mergeStore: serializeMergeStore(ledger.store(ctx)), onBackupError: (error) => { out(ws.backupWarning(error)); } });
+  ledger.commit(ctx);
+  const ledgerPath = mergeStorePath(target);
   const errors = validateMod(ctx).filter((i) => i.severity === 'error').length;
   const n = ctx.modRecords().length;
   const ledgerName = ledgerPath ? basename(ledgerPath) : undefined;

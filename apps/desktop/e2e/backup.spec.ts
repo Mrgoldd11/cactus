@@ -8,8 +8,8 @@ import { copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test';
-import { emptyRecord, encodeText, FileType, itemTypeId, joinModList, writeDataFile, type DataFile, type GameRecord } from '@kenshi-editor/core';
-import { resolveGamePaths, writeAutosave } from '@kenshi-editor/core/node';
+import { emptyRecord, encodeText, FileType, itemTypeId, joinModList, readDataFile, writeDataFile, type DataFile, type GameRecord } from '@kenshi-editor/core';
+import { listBackups, readBackupProject, resolveGamePaths, writeAutosave } from '@kenshi-editor/core/node';
 
 const appDir = resolve(import.meta.dirname, '..');
 const editorRoot = resolve(appDir, '../..');
@@ -144,6 +144,11 @@ async function stubMessageBox(app: ElectronApplication, response: number): Promi
       g.boxDetail = (args.at(-1) as { detail?: string }).detail;
       return Promise.resolve({ response: r, checkboxChecked: false });
     };
+    dialog.showMessageBoxSync = (...args: unknown[]) => {
+      g.boxCalls++;
+      g.boxDetail = (args.at(-1) as { detail?: string }).detail;
+      return r;
+    };
   }, response);
 }
 
@@ -266,6 +271,55 @@ test('crash: edit → autosave → hard close → recovery → save → kedit va
     expect(await cutValue(page)).toBe('1.5');
     // The current state (9) is not lost: a restore point in backups.
     expect(backupFiles(userData).length).toBe(2);
+  } finally {
+    await closeApp(app);
+    cleanup(game, userData);
+  }
+});
+
+test('an external edit made while the mod is open blocks overwriting it', async () => {
+  const game = makeGame();
+  const userData = makeUserData({ autosaveMinutes: 0 });
+  const { app, page } = await launch(game, userData);
+  try {
+    await openSharpKatana(page);
+    await expect(page.getByTestId('editor')).toBeVisible({ timeout: 120_000 });
+    await setCut(page, '9');
+    writeFileSync(game.modPath, modFile([katana(2)]));
+    await stubMessageBox(app, 0);
+    await page.getByTestId('save').click();
+    await expect(page.getByTestId('status-msg')).toContainText('изменился на диске', { timeout: 30_000 });
+    const disk = readDataFile(readFileSync(game.modPath));
+    expect(disk.records.find((r) => r.stringId === KATANA)!.floats.get(CUT)).toBe(2);
+    expect(backupFiles(userData)).toHaveLength(0);
+  } finally {
+    await closeApp(app);
+    cleanup(game, userData);
+  }
+});
+
+test('close without saving flushes the latest project even when the autosave timer is off', async () => {
+  const game = makeGame();
+  const userData = makeUserData({ autosaveMinutes: 0 });
+  const { app, page } = await launch(game, userData);
+  try {
+    await openSharpKatana(page);
+    await expect(page.getByTestId('editor')).toBeVisible({ timeout: 120_000 });
+    await setCut(page, '9');
+    await stubMessageBox(app, 0);
+    const closed = page.waitForEvent('close');
+    await app.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()[0]!.close();
+    });
+    await closed;
+    const ref = { path: game.modPath, modName: MOD_NAME };
+    const backups = listBackups(userData, ref);
+    const kept = backups.find((b) => b.kind === 'autosave');
+    expect(kept).toBeDefined();
+    const snapshot = readBackupProject(userData, ref, kept!.id);
+    expect(snapshot).toBeDefined();
+    const mod = readDataFile(snapshot!.mod);
+    expect(mod.records.find((r) => r.stringId === KATANA)!.floats.get(CUT)).toBe(9);
   } finally {
     await closeApp(app);
     cleanup(game, userData);

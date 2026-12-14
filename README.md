@@ -1,5 +1,12 @@
 # Cactus - mod editor for Kenshi
 
+**[Download Cactus 1.2.0 for Windows x64](https://github.com/Mrgoldd11/Cactus/releases/tag/v1.2.0)** · [Release notes](docs/release-notes-v1.2.0.md)
+
+Extract `Cactus-1.2.0-win-x64.zip` to a new folder and run `Cactus.exe`.
+The new **World → Scene tree** lets you explore buildings, residents, dialogue and vendor lists.
+Autosaves and backups now include world edits and merge decisions alongside the mod file.
+Tested with the Steam installation of Kenshi. GOG was not tested. The executable is unsigned.
+
 A replacement for the FCS (Forgotten Construction Set). Free and open source under the
 [GNU GPLv3](LICENSE). What is in this repository:
 
@@ -10,8 +17,6 @@ A replacement for the FCS (Forgotten Construction Set). Free and open source und
   (replaces the older Python tool `tools/kdata.py`);
 - `packages/mcp` — an MCP server with the same operations plus mod editing, for AI assistants;
 - `apps/desktop` — the editor window (Electron + React), see [Editor](#editor-appsdesktop).
-
-The plan is in [ROADMAP.md](ROADMAP.md) (internal notes, in Russian).
 
 ## Installation
 
@@ -164,7 +169,7 @@ What it can do:
   **Compare items**, **Faction relations**, **NPC census**, **Graphs**, **Dialogue graph**,
   **Conversation player**, **Diagnostics**, the 3D **World**, **Building interior** and
   **Model** views, and **Game** (the running game through the optional Kenshi Bridge plugin);
-  autosave and **Mod backups**;
+  autosave and **Mod backups** (records, world edits and merge decisions are saved and restored together);
 - undo and redo (Ctrl+Z / Ctrl+Y), save (Ctrl+S, Ctrl+Shift+S — "Save as…"), back and forward
   through the navigation history (Alt+← / Alt+→), search (Ctrl+F), mod validation, interface
   language English / Russian / Chinese / Spanish.
@@ -313,6 +318,10 @@ Common:
   --deps a.mod,b.mod      dependencies instead of those written in the mod ("" — none)
   --json  --offset N  --limit N (default 50, 0 — all)
 ```
+
+Commands that write a mod keep the previous project in Cactus backups and replace the `.mod`, merge
+decisions and level files as one rollback-capable package. The data folder is `%APPDATA%/Cactus`;
+`KEDIT_USER_DATA` overrides it.
 
 Besides what the help line says, `validate` also reports dialogues without lines, dangling
 references to records removed by dependencies, and an added dialogue that overrides a vanilla

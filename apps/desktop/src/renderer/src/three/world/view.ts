@@ -567,8 +567,10 @@ export class WorldView {
 
   /** Fly to an object. */
   focus(o: WorldObject): void {
-    const size = this.objects.boxOf(o).getSize(new THREE.Vector3()).length();
-    this.fly.flyTo(o.pos, Math.max(250, size * 2.2));
+    const box = this.objects.boxOf(o);
+    const center = box.getCenter(new THREE.Vector3()).applyMatrix4(this.objects.matrixOf(o));
+    const size = box.getSize(new THREE.Vector3()).length();
+    this.fly.flyTo(center, Math.max(this.objects.hasModel(o) ? 250 : 700, size * 2.2));
   }
 
   /** Fly to a point (town): look at the ground at that point. */
@@ -605,6 +607,11 @@ export class WorldView {
     if (this.objectsDirty && now - this.lastObjects > 150) {
       if (this.foliage.update(this.camera.position)) this.objects.setFoliage(this.foliage.byTarget);
       this.objects.update(this.camera);
+      // The tree can select a distant building before its mesh or terrain has loaded.
+      if (this.selected && !this.gizmo.dragging) {
+        this.place(this.selectBox, this.selected);
+        if (!this.pivot.position.equals(this.selected.pos)) this.attachGizmo();
+      }
       // Vegetation is computed in parts — while not done, keep updating.
       this.objectsDirty = this.foliage.incomplete;
       this.lastObjects = now;

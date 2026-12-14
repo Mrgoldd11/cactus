@@ -917,7 +917,7 @@ export function createServer(session: Session, opts: { game?: GameBridge } = {})
     'save',
     {
       title: 'Save mod',
-      description: 'Write the mod (only the changes relative to the lower layers). Without path: to where it was opened from. Into the game or Workshop folder only with force: true.',
+      description: 'Write the mod (only the changes relative to the lower layers), level files and merge decisions as one rollback-capable save; the previous project is kept in Cactus backups. Without path: to where it was opened from. Into the game or Workshop folder only with force: true.',
       inputSchema: {
         path: z.string().optional(),
         force: z.boolean().optional().describe('Allow writing into the game or Workshop folder'),
@@ -933,6 +933,7 @@ export function createServer(session: Session, opts: { game?: GameBridge } = {})
         if (errors.length) lines.push(`validation errors: ${errors.length} (validate)`);
         if (r.mergeStore) lines.push(`merge decisions: ${r.mergeStore}`);
         if (r.world) lines.push(`level files: ${r.world.map((f) => `leveldata/${f}`).join(', ')}`);
+        if (r.backupError) lines.push(`warning: the previous version was not copied to backups: ${r.backupError}`);
         return lines;
       }),
   );

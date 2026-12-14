@@ -24,6 +24,7 @@ test('World panel: terrain, flight, click on a building shows a card', async () 
   for (const [k, v] of Object.entries(process.env)) if (v !== undefined && k !== 'ELECTRON_RENDERER_URL') env[k] = v;
   env['KEDIT_USER_DATA'] = userData;
   env['KEDIT_LIVE_FILE'] = join(userData, 'live.json');
+  writeFileSync(join(userData, 'settings.json'), JSON.stringify({ lang: 'ru', recent: [], autosaveMinutes: 0.03, backupCount: 5 }));
   const app = await electron.launch({ args: ['.'], cwd: appDir, env });
   try {
     const page = await app.firstWindow();
@@ -112,6 +113,8 @@ test('World panel: terrain, flight, click on a building shows a card', async () 
     await expect(lastStep).toHaveText('');
     await page.keyboard.press('Control+y');
     await expect(posText).toHaveText(after!);
+    // The autosave contains the edited zone even before the mod itself is saved.
+    await expect.poll(() => page.evaluate(async () => (await window.kedit.readAutosaveProject({ modName: 'untitled.mod' }))?.world?.length ?? 0), { timeout: 15_000 }).toBeGreaterThan(0);
     // Save writes the zone file into leveldata next to the mod — lossless, with the new position.
     const saveDir = mkdtempSync(join(tmpdir(), 'kedit-world-save-'));
     const modPath = join(saveDir, 'e2e-world.mod');

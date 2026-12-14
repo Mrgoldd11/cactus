@@ -16,6 +16,8 @@ import { createHash } from 'node:crypto';
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { readDataFile } from '../format/read.ts';
+import { decodeProjectSnapshot, encodeProjectSnapshot, type ProjectSnapshot } from './project-snapshot.ts';
+import { mergeStorePath } from './merge-store.ts';
 
 /** Which mod: a file on disk (`path`) or a new, not yet saved one (`modName`). */
 export interface ModRef {
@@ -265,6 +267,8 @@ export interface AutosaveMeta {
   modName: string;
   savedAt: number;
   size: number;
+  worldFiles?: string[];
+  mergeStore?: string;
 }
 
 export interface AutosaveInfo {
@@ -286,9 +290,43 @@ export function writeAutosave(dataDir: string, ref: ModRef, bytes: Uint8Array, o
   return { savedAt, size: bytes.length };
 }
 
+/** Write a complete project snapshot to the regular autosave slot. */
+export function writeProjectAutosave(dataDir: string, ref: ModRef, snapshot: ProjectSnapshot, options: { forbidden?: readonly string[]; now?: number; ops?: FileOps } = {}): AutosaveInfo {
+  assertDataDirAllowed(dataDir, options.forbidden ?? []);
+  const bytes = encodeProjectSnapshot(snapshot);
+  assertReadable(snapshot.mod);
+  const savedAt = options.now ?? Date.now();
+  const opsOptions = options.ops ? { ops: options.ops } : {};
+  writeFileAtomic(autosaveFile(dataDir, ref), bytes, {
+    check(written) { assertReadable(decodeProjectSnapshot(written).mod); },
+    ...opsOptions,
+  });
+  const meta: AutosaveMeta = {
+    path: ref.path ?? null,
+    modName: ref.modName,
+    savedAt,
+    size: snapshot.mod.length,
+    ...(snapshot.world !== undefined ? { worldFiles: snapshot.world.map((file) => file.path) } : {}),
+    ...(snapshot.mergeStore !== undefined ? { mergeStore: snapshot.mergeStore } : {}),
+  };
+  writeFileAtomic(autosaveMetaFile(dataDir, ref), new TextEncoder().encode(JSON.stringify(meta, null, 2)), opsOptions);
+  return { savedAt, size: snapshot.mod.length };
+}
+
 export function autosaveInfo(dataDir: string, ref: ModRef): AutosaveInfo | undefined {
   const file = autosaveFile(dataDir, ref);
   if (!existsSync(file)) return undefined;
+  const metaFile = autosaveMetaFile(dataDir, ref);
+  if (existsSync(metaFile)) {
+    try {
+      const meta = JSON.parse(readFileSync(metaFile, 'utf8')) as Partial<AutosaveMeta> | null;
+      if (meta && typeof meta.savedAt === 'number' && Number.isFinite(meta.savedAt) && typeof meta.size === 'number' && Number.isInteger(meta.size) && meta.size >= 0) {
+        return { savedAt: meta.savedAt, size: meta.size };
+      }
+    } catch {
+      // A damaged metadata file falls back to the autosave file's stat information.
+    }
+  }
   try {
     const st = statSync(file);
     return { savedAt: Math.round(st.mtimeMs), size: st.size };
@@ -297,9 +335,19 @@ export function autosaveInfo(dataDir: string, ref: ModRef): AutosaveInfo | undef
   }
 }
 
+function readProjectCopy(bytes: Uint8Array): ProjectSnapshot {
+  return bytes.length >= 4 && Buffer.from(bytes.subarray(0, 4)).toString('ascii') === 'KBP1'
+    ? decodeProjectSnapshot(bytes)
+    : { mod: bytes };
+}
+
 export function readAutosave(dataDir: string, ref: ModRef): Uint8Array | undefined {
+  return readProjectAutosave(dataDir, ref)?.mod;
+}
+
+export function readProjectAutosave(dataDir: string, ref: ModRef): ProjectSnapshot | undefined {
   const file = autosaveFile(dataDir, ref);
-  return existsSync(file) ? readBytes(file) : undefined;
+  return existsSync(file) ? readProjectCopy(readBytes(file)) : undefined;
 }
 
 /** Delete the mod's autosave (after saving or discarding edits). */
@@ -322,9 +370,23 @@ export interface Recovery extends AutosaveInfo {
   modSize?: number;
 }
 
+function sameFile(path: string, bytes: Uint8Array): boolean {
+  return existsSync(path) && sameBytes(readBytes(path), bytes);
+}
+
+function sameProjectOnDisk(path: string, snapshot: ProjectSnapshot): boolean {
+  if (!sameFile(path, snapshot.mod)) return false;
+  if (snapshot.mergeStore !== undefined && !sameFile(mergeStorePath(path), new TextEncoder().encode(snapshot.mergeStore))) return false;
+  for (const file of snapshot.world ?? []) {
+    if (!sameFile(join(dirname(path), 'leveldata', file.path), file.bytes)) return false;
+  }
+  return true;
+}
+
 /**
  * An autosave worth offering to restore: it is newer than the mod file (or there is no mod
- * file) and differs from it. A copy left over from a long-saved mod is not offered.
+ * file) and differs from it. A copy left over from a long-saved mod is not offered. World and
+ * merge changes count even when the .mod itself is identical.
  */
 export function findRecovery(dataDir: string, ref: ModRef): Recovery | undefined {
   const info = autosaveInfo(dataDir, ref);
@@ -333,14 +395,15 @@ export function findRecovery(dataDir: string, ref: ModRef): Recovery | undefined
   if (path === undefined || path === '' || !existsSync(path)) return { ...info, modExists: false };
   const st = statSync(path);
   if (st.mtimeMs >= info.savedAt) return undefined;
-  const same = st.size === info.size && sameBytes(readFileSync(path), readFileSync(autosaveFile(dataDir, ref)));
-  if (same) return undefined;
+  const snapshot = readProjectAutosave(dataDir, ref);
+  if (snapshot && sameProjectOnDisk(path, snapshot)) return undefined;
   return { ...info, modExists: true, modTime: Math.round(st.mtimeMs), modSize: st.size };
 }
 
 /** "Open the mod as is": the autosave is not lost but moves into the backup list. */
 export function keepAutosaveAsBackup(dataDir: string, ref: ModRef, keep: number): BackupEntry | null {
-  const bytes = readAutosave(dataDir, ref);
+  const file = autosaveFile(dataDir, ref);
+  const bytes = existsSync(file) ? readBytes(file) : undefined;
   if (!bytes) return null;
   const info = autosaveInfo(dataDir, ref);
   const entry = addBackup(dataDir, ref, bytes, 'autosave', keep, info?.savedAt);
@@ -360,10 +423,24 @@ export function listBackups(dataDir: string, ref: ModRef): BackupEntry[] {
   return out.sort((a, b) => b.time - a.time);
 }
 
-/** Bytes of a copy by `id` from `listBackups`; foreign names (with paths) are rejected. */
-export function readBackup(dataDir: string, ref: ModRef, id: string): Uint8Array | undefined {
-  if (id === AUTOSAVE_ID) return readAutosave(dataDir, ref);
+function readBackupBytes(dataDir: string, ref: ModRef, id: string): Uint8Array | undefined {
+  if (id === AUTOSAVE_ID) {
+    const file = autosaveFile(dataDir, ref);
+    return existsSync(file) ? readBytes(file) : undefined;
+  }
   if (!BACKUP_NAME.test(id)) throw new Error(`bad backup id: ${id}`);
   const file = join(backupDir(dataDir, ref), id);
   return existsSync(file) ? readBytes(file) : undefined;
+}
+
+/** Bytes of a copy by `id` from `listBackups`; foreign names (with paths) are rejected. */
+export function readBackup(dataDir: string, ref: ModRef, id: string): Uint8Array | undefined {
+  const bytes = readBackupBytes(dataDir, ref, id);
+  return bytes ? readProjectCopy(bytes).mod : undefined;
+}
+
+/** Complete project copy; legacy raw .mod backups are returned as `{ mod }`. */
+export function readBackupProject(dataDir: string, ref: ModRef, id: string): ProjectSnapshot | undefined {
+  const bytes = readBackupBytes(dataDir, ref, id);
+  return bytes ? readProjectCopy(bytes) : undefined;
 }

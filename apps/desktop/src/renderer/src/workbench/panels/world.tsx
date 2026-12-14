@@ -20,6 +20,9 @@ import { PlaceBox } from '../../components/PlaceBox.tsx';
 import { interiorRequest, NumberField } from './interior.tsx';
 import { DEFAULT_EDIT, DEFAULT_SETTINGS, WorldView, type EditSettings, type QualityLevel, type WorldSettings, type WorldStatsView } from '../../three/world/view.ts';
 import type { WorldObject } from '../../three/world/objects.ts';
+import { BuildingInfo, instanceName, SceneTree } from './world-explorer.tsx';
+import { explorerStrings } from './world-explorer-strings.ts';
+import { useProjectVersion } from '../../hooks.ts';
 
 const en = {
   panel: 'World',
@@ -350,29 +353,30 @@ function SidLink({ sid, go, empty }: { sid: string | undefined; go: (sid: string
   );
 }
 
-function ObjectCard({ o, s, onFocus, onRemove, onHeight, edited }: { o: WorldObject; s: WorldStrings; onFocus: () => void; onRemove: (() => void) | undefined; onHeight: ((y: number) => void) | undefined; edited: boolean }): ReactNode {
+function ObjectCard({ o, s, onFocus, onRemove, onHeight, edits }: { o: WorldObject; s: WorldStrings; onFocus: () => void; onRemove: (() => void) | undefined; onHeight: ((y: number) => void) | undefined; edits: WorldEdits | undefined }): ReactNode {
   const { project, go, open } = useWorkbench();
   const lang = useLang();
   const link = useGameLink();
+  const version = useProjectVersion(project);
+  const layers = useMemo(() => edits?.instanceLayers(o.p.file, o.p.holder, o.p.key, o.p.states) ?? [], [edits, o, version]);
+  const edited = edits && layers.includes(edits.modLayer);
+  const t = explorerStrings[lang];
   const b: BuildingPlacement | undefined = o.b;
   // Only buildings you can walk into: the record has interior parts or the instance names a layout.
   const hasInside = b !== undefined && (b.interior !== undefined || (project.ctx.get(o.p.target)?.refs.get('interior') ?? []).length > 0);
   const rows: [string, ReactNode][] = [
     [s.record, <SidLink sid={o.p.target} go={go} empty={s.empty} />],
-    [s.name, b?.name ?? <span className="muted">{s.empty}</span>],
     [s.where, <span className="mono" data-testid="world-card-pos">{formatPosition([o.pos.x, o.pos.y, o.pos.z], o.p.zone, lang)}</span>],
     ...(onHeight ? [[s.height, <span title={s.heightTip}><NumberField testId="world-height" value={Math.round(o.p.position[1] * 10) / 10} onCommit={onHeight} /></span>] as [string, ReactNode]] : []),
-    [s.town, <SidLink sid={b?.town} go={go} empty={s.empty} />],
-    [s.faction, <SidLink sid={b?.faction} go={go} empty={s.empty} />],
-    [s.squad, <SidLink sid={b?.squadTemplate} go={go} empty={s.empty} />],
-    [s.residents, <SidLink sid={b?.residentsTemplate} go={go} empty={s.empty} />],
-    [s.interior, b?.interior ?? <span className="muted">{s.empty}</span>],
-    [s.file, <span className="mono">{`${o.p.file} · ${o.p.layer}`}</span>],
   ];
+  if (b?.town) rows.push([s.town, <SidLink sid={b.town} go={go} empty={s.empty} />]);
+  if (b?.faction) rows.push([t.owner, <SidLink sid={b.faction} go={go} empty={s.empty} />]);
+  if (b?.squadTemplate && !project.ctx.get(b.squadTemplate)) rows.push([s.squad, <span className="error">{b.squadTemplate}</span>]);
+  if (b?.residentsTemplate && b.residentsTemplate !== b.squadTemplate && !project.ctx.get(b.residentsTemplate)) rows.push([s.residents, <span className="error">{b.residentsTemplate}</span>]);
   return (
-    <div data-testid="world-card" data-target={o.p.target} data-holder={o.p.holder} data-key={o.p.key}>
+    <div className="wx-card" data-testid="world-card" data-target={o.p.target} data-holder={o.p.holder} data-key={o.p.key}>
+      <div className="wx-title">{instanceName(project.ctx, o)}</div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4, flexWrap: 'wrap' }}>
-        <b style={{ flex: 1 }}>{s.object}</b>
         <button onClick={onFocus}>{s.focus}</button>
         {b && hasInside && (
           <button
@@ -388,14 +392,12 @@ function ObjectCard({ o, s, onFocus, onRemove, onHeight, edited }: { o: WorldObj
           </button>
         )}
         {onRemove && (
-          <button data-testid="world-remove" onClick={onRemove}>
+          <button style={{ marginLeft: 'auto' }} data-testid="world-remove" onClick={onRemove}>
             {s.remove}
           </button>
         )}
       </div>
-      <div style={{ marginBottom: 4 }}>
-        {link.inGame ? <ShowInGame pos={[o.pos.x, o.pos.y, o.pos.z]} /> : <span className="muted" style={{ fontSize: '0.85em' }}>{s.noBridge}</span>}
-      </div>
+      {link.inGame && <ShowInGame pos={[o.pos.x, o.pos.y, o.pos.z]} />}
       {edited && (
         <div className="muted" data-testid="world-card-edited" style={{ fontSize: '0.85em', marginBottom: 4 }}>
           ✎ {s.edited}
@@ -413,7 +415,13 @@ function ObjectCard({ o, s, onFocus, onRemove, onHeight, edited }: { o: WorldObj
           ))}
         </tbody>
       </table>
-      <InsideCard project={project} sid={o.p.target} go={go} />
+      {b && <BuildingInfo building={b} empty={s.empty} inside={hasInside} />}
+      <div className="wx-section">
+        <b>{t.data}</b>
+        <div className="wx-note">{s.file} · {o.p.file}<br />{s.object} · {layers.join(' → ')}</div>
+        <InsideCard project={project} sid={o.p.target} go={go} />
+        {!link.inGame && <div className="wx-note">{s.noBridge}</div>}
+      </div>
     </div>
   );
 }
@@ -468,7 +476,10 @@ function Stats({ st, s }: { st: WorldStatsView | undefined; s: WorldStrings }): 
 function WorldPanel(): ReactNode {
   const lang = useLang();
   const s = WORLD_STRINGS[lang];
-  const { project } = useWorkbench();
+  const t = explorerStrings[lang];
+  const [tree, setTree] = useState(false);
+  const [browsed, setBrowsed] = useState(false);
+  const { project, go } = useWorkbench();
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<WorldView | undefined>(undefined);
   const [world, setWorld] = useState<WorldIndex | undefined>();
@@ -507,6 +518,8 @@ function WorldPanel(): ReactNode {
     view.current = v;
     v.onSelect = (o) => {
       setSelected(o);
+      if (o && project.ctx.headline(o.p.target)) go(o.p.target);
+      setTree(false);
       setMessage(undefined);
     };
     setCount(v.objects.list.length);
@@ -668,6 +681,10 @@ function WorldPanel(): ReactNode {
             <option key={`${t.sid}@${t.pos.x}`} value={t.name} />
           ))}
         </datalist>
+        <button data-testid="world-tree" disabled={!world} aria-pressed={tree} className={tree ? 'active' : ''} onClick={() => {
+          setBrowsed(true);
+          setTree(!tree);
+        }}>☷ {t.tree}</button>
         <label>
           {s.quality}{' '}
           <select data-testid="world-quality" value={settings.quality} onChange={(e) => { set({ quality: e.target.value as QualityLevel }); }}>
@@ -777,15 +794,24 @@ function WorldPanel(): ReactNode {
             </div>
           )}
         </div>
-        {selected && (
-          <div className="panel-scroll" style={{ width: 330, flexShrink: 0, padding: '6px 8px', borderLeft: '1px solid var(--border, #444)', overflow: 'auto' }}>
+        {browsed && view.current && <SceneTree objects={view.current.objects.list} selected={selected} empty={s.noMatches} visible={tree}
+          close={() => { setTree(false); }} pick={(o) => {
+            const v = view.current;
+            if (!v) return;
+            setQuery(o.b?.town ? recordName(project, o.b.town) : '');
+            v.select(o);
+            v.focus(o);
+            v.renderer.domElement.focus();
+          }} />}
+        {selected && !tree && (
+          <div key={selected.index} className="panel-scroll wx-side">
             <ObjectCard
               o={selected}
               s={s}
               onFocus={() => view.current?.focus(selected)}
               onRemove={edits ? () => { removeObject(selected); } : undefined}
               onHeight={edits ? (y) => { setHeight(selected, y); } : undefined}
-              edited={edits?.modRecords(selected.p.file).some((r) => r.stringId === selected.p.holder && r.instances.has(selected.p.key)) ?? false}
+              edits={edits}
             />
           </div>
         )}

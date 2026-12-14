@@ -20,6 +20,12 @@ THINGS TO TRY
 - Your own mod: type a name on the start screen -> "New mod" -> edit -> Ctrl+S.
   It is saved to <game folder>\mods\<Name>\; tick it in the Kenshi launcher.
 
+NEW IN 1.2
+- World -> Scene tree. Search for a town, building, faction or NPC. Pick a building
+  to explore squads, dialogue, vendor lists and individual objects in a named interior.
+- Autosaves and backups now include world edits and merge decisions alongside the .mod.
+  Cactus warns you if another program changed the .mod on disk.
+
 NEW IN 1.1
 - Full Spanish interface; record names come from the game's official es_ES translation.
 - Dependency check and safe load order sorting: missing, disabled or wrongly ordered mods

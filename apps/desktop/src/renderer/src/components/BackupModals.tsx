@@ -2,7 +2,7 @@
  * Autosave and backup windows: settings, «A newer copy was found», «Mod backups».
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { DATA_LOCALE_AUTO, DATA_LOCALE_NONE, dataLocaleFor, LOCALE, type BackupItem, type GameInstallInfo, type GameLocaleInfo, type Lang, type RecoveryInfo, type Settings } from '../../../shared/api.ts';
+import { DATA_LOCALE_AUTO, DATA_LOCALE_NONE, dataLocaleFor, LOCALE, type BackupItem, type GameInstallInfo, type GameLocaleInfo, type Lang, type ProjectSnapshot, type RecoveryInfo, type Settings } from '../../../shared/api.ts';
 import { useLang, useT } from '../i18n.ts';
 import type { Project } from '../project.ts';
 import { Modal } from './widgets.tsx';
@@ -206,7 +206,7 @@ export function BackupsModal({
   onClose,
 }: {
   project: Project;
-  onRestore: (bytes: Uint8Array, item: BackupItem) => void;
+  onRestore: (snapshot: ProjectSnapshot, item: BackupItem) => void;
   onStatus: (text: string, kind: 'info' | 'error') => void;
   onClose: () => void;
 }): ReactNode {
@@ -233,9 +233,9 @@ export function BackupsModal({
 
   const restore = (): void => {
     if (!item) return;
-    void window.kedit.readBackup(project.ref, item.id).then((bytes) => {
-      if (bytes === null) setError(t.backupExportFailed('no such backup'));
-      else onRestore(bytes, item);
+    void window.kedit.readBackupProject(project.ref, item.id).then((snapshot) => {
+      if (snapshot === null) setError(t.backupExportFailed('no such backup'));
+      else onRestore(snapshot, item);
     });
   };
   const exportFile = (): void => {

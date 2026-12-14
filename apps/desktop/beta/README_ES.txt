@@ -22,6 +22,12 @@ QUÉ PROBAR
 - Tu propio mod: escribe un nombre en la pantalla inicial → «Nuevo mod» → edita → Ctrl+S.
   Se guarda en <carpeta del juego>\mods\<Nombre>\; actívalo en el lanzador de Kenshi.
 
+NUEVO EN 1.2
+- Mundo -> Árbol de escena. Busca una ciudad, edificio, facción o PNJ. Elige un edificio
+  para ver escuadrones, diálogos, mercancías y objetos de la distribución asignada.
+- El autoguardado y las copias de seguridad incluyen el .mod, los cambios del mundo y
+  las decisiones de fusión. Cactus te avisa si otro programa ha modificado el .mod.
+
 NUEVO EN 1.1
 - Interfaz completa en español; los nombres de las fichas se leen de la traducción
   oficial es_ES del juego.

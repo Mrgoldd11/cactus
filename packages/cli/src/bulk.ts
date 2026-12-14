@@ -64,7 +64,7 @@ export function runBulk(ws: Workspace, ctx: ModContext, r: BulkRequest, limit: n
     return 0;
   }
   applyBulk(ctx, p);
-  saveModContext(ctx, path);
+  saveModContext(ctx, path, { dataDir: ws.dataDir, onBackupError: (error) => { out(ws.backupWarning(error)); } });
   const errors = validateMod(ctx).filter((i) => i.severity === 'error').length;
   const n = ctx.modRecords().length;
   out(ws.t({ en: `written: ${path} (${basename(path)}), records in the mod ${n}${errors ? `, validation errors ${errors}` : ''}`, ru: `записано: ${path} (${basename(path)}), записей в моде ${n}${errors ? `, ошибок проверки ${errors}` : ''}` }));

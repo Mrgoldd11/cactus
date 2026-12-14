@@ -59,7 +59,7 @@ beforeEach(async () => {
       rec('GAMESTATE_BUILDING', '10-base-S23', (r) => r.ints.set('floornum', 0)),
     ],
   });
-  const session = new Session({ kenshi: fx.game, workshop: defaultWorkshopDir(fx.game) }, fx.game);
+  const session = new Session({ kenshi: fx.game, workshop: defaultWorkshopDir(fx.game) }, fx.game, undefined, { ...process.env, KEDIT_USER_DATA: join(fx.game, '.cactus-data') });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await createServer(session).connect(a);
   client = new Client({ name: 'test', version: '0' });

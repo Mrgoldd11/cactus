@@ -349,6 +349,10 @@ export class WorldObjects {
     return out;
   }
 
+  hasModel(o: WorldObject): boolean {
+    return this.protos.get(o.p.target)?.state === 'ready';
+  }
+
   boxOf(o: WorldObject): THREE.Box3 {
     const proto = this.protos.get(o.p.target);
     return proto && proto.state === 'ready' ? proto.box : DEFAULT_BOX;

@@ -37,7 +37,7 @@ import {
   type TranslationIndex,
   type WorldFile,
 } from '@kenshi-editor/core';
-import type { CopyModResult, GameInstallInfo, KeditApi, ModProvenance, ModRef, NamedBytes, ProjectBundle, ProjectRequest, SaveResult } from '../../shared/api.ts';
+import type { CopyModResult, GameInstallInfo, KeditApi, ModProvenance, ModRef, NamedBytes, ProjectBundle, ProjectRequest, ProjectSnapshot, SaveResult } from '../../shared/api.ts';
 import { errorText } from './i18n.ts';
 
 export interface IndexEntry {
@@ -75,6 +75,13 @@ let inferredCache: { key: string; schema: GameSchema } | undefined;
 
 function layerFile(f: NamedBytes): DataFile {
   return f.key !== undefined ? parsedFiles.take(f.key, f.bytes) : readDataFile(f.bytes);
+}
+
+async function sha256(bytes: Uint8Array): Promise<string> {
+  const copy = new Uint8Array(bytes.length);
+  copy.set(bytes);
+  const hash = await crypto.subtle.digest('SHA-256', copy);
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 /**
@@ -177,6 +184,10 @@ export class Project {
   private editsPromise: Promise<WorldEdits> | undefined;
   private interiorsPromise: Promise<WorldEdits> | undefined;
   private edits: WorldEdits | undefined;
+  /** Recovered level files, applied over the versions currently on disk. */
+  private readonly worldSnapshot: readonly { path: string; file: DataFile }[] | undefined;
+  /** Bytes of the .mod as last read from or written to disk, for external-change detection. */
+  private diskModBytes: Uint8Array | undefined;
   /** World with the current edits: rebuilt when world edits change. */
   private worldCache: { version: number; index: Promise<WorldIndex> } | undefined;
   /** World edit number (grows with every edit, undo, save). */
@@ -188,7 +199,18 @@ export class Project {
   requestedLocale: string | undefined;
   private readonly icons = new Map<string, Promise<string | null>>();
 
-  constructor(bundle: ProjectBundle, options: { mod?: DataFile; path?: string; carriedDirty?: boolean; provenance?: ModProvenance | undefined; ledger?: MergeLedger } = {}) {
+  constructor(
+    bundle: ProjectBundle,
+    options: {
+      mod?: DataFile;
+      path?: string;
+      carriedDirty?: boolean;
+      provenance?: ModProvenance | undefined;
+      ledger?: MergeLedger;
+      worldSnapshot?: readonly { path: string; file: DataFile }[];
+      diskModBytes?: Uint8Array;
+    } = {},
+  ) {
     this.bundle = bundle;
     const vanilla: Layer[] = bundle.vanilla.map((f) => ({ name: f.name, file: layerFile(f) }));
     const deps: Layer[] = bundle.dependencies.map((f) => ({ name: f.name, file: layerFile(f) }));
@@ -203,6 +225,8 @@ export class Project {
     });
     this.requestedLocale = bundle.dataLocale;
     this.path = options.path ?? bundle.mod?.path;
+    this.diskModBytes = options.diskModBytes ?? bundle.mod?.bytes;
+    this.worldSnapshot = options.worldSnapshot;
     this.provenance = 'provenance' in options ? options.provenance : bundle.provenance;
     this.carriedDirty = options.carriedDirty ?? false;
     this.ledger = options.ledger ?? new MergeLedger();
@@ -325,6 +349,34 @@ export class Project {
     return writeDataFile(this.ctx.buildModFile());
   }
 
+  /** Bytes last read from or written to disk, used to detect an external edit. */
+  diskBytes(): Uint8Array | undefined {
+    return this.diskModBytes;
+  }
+
+  /** Level files with unsaved edits, parsed and ready to place into a project snapshot. */
+  worldSnapshotFiles(): { path: string; file: DataFile }[] {
+    const edits = this.edits;
+    if (!edits) return [];
+    const out: { path: string; file: DataFile }[] = [];
+    for (const path of edits.dirtyFiles()) {
+      const file = edits.buildFile(path);
+      if (file) out.push({ path, file });
+    }
+    return out;
+  }
+
+  /** One consistent autosave of records, merge decisions and world edits. */
+  snapshot(): ProjectSnapshot {
+    const world = this.worldSnapshotFiles();
+    const mergeStore = this.ledger.hasChanges(this.ctx) ? serializeMergeStore(this.ledger.store(this.ctx)) : undefined;
+    return {
+      mod: this.currentBytes(),
+      ...(mergeStore !== undefined ? { mergeStore } : {}),
+      ...(world.length ? { world: world.map((f) => ({ path: f.path, bytes: writeDataFile(f.file) })) } : {}),
+    };
+  }
+
   /**
    * Schema extensions (FCS Extended files) of the mod and of its dependencies that this project
    * was built with, in load order.
@@ -394,8 +446,11 @@ export class Project {
 
   /** Mod world edits (move, rotate, new and deleted objects): their own undo history. */
   worldEdits(): Promise<WorldEdits> {
-    this.editsPromise ??= this.worldFiles().then((files) => {
-      const edits = new WorldEdits(files, this.modLayer);
+    this.editsPromise ??= (async () => {
+      const files = await this.worldFiles();
+      const withInteriors = this.worldSnapshot?.some((f) => f.path.toLowerCase() === INTERIORS) ? [...files, ...(await this.readWorld(true))] : files;
+      const edits = new WorldEdits(withInteriors, this.modLayer);
+      if (this.worldSnapshot?.length) edits.restore(this.worldSnapshot.map((f) => ({ layer: this.modLayer, path: f.path, file: f.file })));
       edits.onChange((changed) => {
         // Interior-only edits do not change the world (WorldIndex).
         if (changed.length > 0 && changed.every((c) => c.path.toLowerCase() === INTERIORS)) this.interiorVersion++;
@@ -404,7 +459,7 @@ export class Project {
       });
       this.edits = edits;
       return edits;
-    });
+    })();
     return this.editsPromise;
   }
 
@@ -451,6 +506,7 @@ export class Project {
       path = chosen;
     }
     const file = this.ctx.buildModFile();
+    const bytes = writeDataFile(file);
     const mergeStore = this.ledger.hasChanges(this.ctx) ? serializeMergeStore(this.ledger.store(this.ctx)) : undefined;
     // Level files: the changed ones; when saving elsewhere — all mod files.
     const edits = this.edits;
@@ -459,11 +515,13 @@ export class Project {
       const f = edits?.buildFile(p);
       return f ? [{ path: p, bytes: writeDataFile(f) }] : [];
     });
+    const expectedModHash = path === this.path && this.diskModBytes !== undefined ? await sha256(this.diskModBytes) : undefined;
     const result = await window.kedit.saveMod({
       path,
-      bytes: writeDataFile(file),
+      bytes,
       ...(mergeStore !== undefined ? { mergeStore } : {}),
       ...(world.length ? { world } : {}),
+      ...(expectedModHash !== undefined ? { expectedModHash } : {}),
       modName: this.ctx.modName,
       ...(this.path !== undefined ? { previousPath: this.path } : {}),
     });
@@ -471,6 +529,7 @@ export class Project {
       edits?.markSaved();
       if (mergeStore !== undefined) this.ledger.commit(this.ctx);
       this.ctx.markSaved();
+      this.diskModBytes = bytes;
       this.path = result.path;
       this.provenance = result.provenance;
       this.carriedDirty = false;
@@ -523,7 +582,16 @@ export async function reloadProject(p: Project, change: { dependencies?: string[
   if ([...bundle.vanilla, ...bundle.dependencies].some((f) => f.key !== undefined && f.bytes.length === 0 && !parsedFiles.has(f.key))) {
     bundle = await window.kedit.openProject(req);
   }
-  return new Project(bundle, { mod, ...(p.path !== undefined ? { path: p.path } : {}), carriedDirty: wasDirty || p.ctx.dirty, provenance: p.provenance, ledger: p.ledger.carry(p.ctx) });
+  const worldSnapshot = p.worldSnapshotFiles();
+  return new Project(bundle, {
+    mod,
+    ...(p.path !== undefined ? { path: p.path } : {}),
+    carriedDirty: wasDirty || p.ctx.dirty,
+    provenance: p.provenance,
+    ledger: p.ledger.carry(p.ctx),
+    ...(worldSnapshot.length ? { worldSnapshot } : {}),
+    ...(p.diskBytes() !== undefined ? { diskModBytes: p.diskBytes() } : {}),
+  });
 }
 
 /** Mod dependencies from its header (references included) — the context is built from them. */
@@ -534,26 +602,37 @@ function headerDependencies(mod: DataFile): string[] {
 
 /**
  * Open a mod with content from an autosave: the file on disk (if any) sets the path and
- * origin, while edits and dependencies come from the backup bytes. The mod is marked as changed.
+ * origin, while edits and dependencies come from the backup. The mod is marked as changed.
  */
 export async function openRecovered(req: ProjectRequest, bytes: Uint8Array): Promise<Project> {
-  const mod = readDataFile(bytes);
+  return openRecoveredProject(req, { mod: bytes });
+}
+
+export async function openRecoveredProject(req: ProjectRequest, snapshot: ProjectSnapshot): Promise<Project> {
+  const mod = readDataFile(snapshot.mod);
   const deps = headerDependencies(mod);
   const full: ProjectRequest = { ...req, dependencies: deps };
   let bundle = await window.kedit.openProject({ ...full, known: parsedFiles.keys() });
   if ([...bundle.vanilla, ...bundle.dependencies].some((f) => f.key !== undefined && f.bytes.length === 0 && !parsedFiles.has(f.key))) {
     bundle = await window.kedit.openProject(full);
   }
-  return new Project(bundle, { mod, carriedDirty: true });
+  const worldSnapshot = snapshot.world?.map((f) => ({ path: f.path, file: readDataFile(f.bytes) }));
+  const ledger = snapshot.mergeStore !== undefined ? new MergeLedger(parseMergeStore(snapshot.mergeStore)) : undefined;
+  return new Project(bundle, {
+    mod,
+    carriedDirty: true,
+    ...(worldSnapshot?.length ? { worldSnapshot } : {}),
+    ...(ledger !== undefined ? { ledger } : {}),
+  });
 }
 
 /**
- * Restore an old mod version as a new edit: the current state first goes to backups
- * (restore point), then the window gets a project with the version's content. The undo history starts over.
+ * Restore an old project version as a new edit: the current state first goes to backups
+ * (restore point), then the window gets the version's content. The undo history starts over.
  */
-export async function restoreProject(p: Project, bytes: Uint8Array): Promise<Project> {
-  await window.kedit.addRestorePoint(p.ref, p.currentBytes());
-  const mod = readDataFile(bytes);
+export async function restoreProject(p: Project, snapshot: ProjectSnapshot): Promise<Project> {
+  await window.kedit.addRestorePointProject(p.ref, p.snapshot());
+  const mod = readDataFile(snapshot.mod);
   const contextMods = p.contextMods;
   const req: ProjectRequest = {
     game: p.bundle.game,
@@ -567,7 +646,17 @@ export async function restoreProject(p: Project, bytes: Uint8Array): Promise<Pro
   if ([...bundle.vanilla, ...bundle.dependencies].some((f) => f.key !== undefined && f.bytes.length === 0 && !parsedFiles.has(f.key))) {
     bundle = await window.kedit.openProject(req);
   }
-  return new Project(bundle, { mod, ...(p.path !== undefined ? { path: p.path } : {}), carriedDirty: true, provenance: p.provenance, ledger: p.ledger.carry(p.ctx) });
+  const worldSnapshot = snapshot.world?.map((f) => ({ path: f.path, file: readDataFile(f.bytes) }));
+  const ledger = snapshot.mergeStore !== undefined ? new MergeLedger(parseMergeStore(snapshot.mergeStore)) : p.ledger.carry(p.ctx);
+  return new Project(bundle, {
+    mod,
+    ...(p.path !== undefined ? { path: p.path } : {}),
+    carriedDirty: true,
+    provenance: p.provenance,
+    ledger,
+    ...(worldSnapshot?.length ? { worldSnapshot } : {}),
+    ...(p.diskBytes() !== undefined ? { diskModBytes: p.diskBytes() } : {}),
+  });
 }
 
 /** New context with other dependencies (context mods stay). */

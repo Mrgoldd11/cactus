@@ -79,7 +79,7 @@ export function runStrings(ws: Workspace, io: Io, sourceSpec: string, o: Strings
     if (file.source !== undefined && file.source.toLowerCase() !== source.toLowerCase()) io.err(ws.t({ en: `the translation file was made for ${file.source}, not for ${source}`, ru: `файл перевода сделан для ${file.source}, а не для ${source}` }));
     const rep = applyTranslationRows(ctx, source, file.rows);
     for (const l of formatApplyReport(rep, ws.lang)) io.out(l);
-    const saved = saveModContext(ctx, outPath);
+    const saved = saveModContext(ctx, outPath, { dataDir: ws.dataDir, onBackupError: (error) => { io.out(ws.backupWarning(error)); } });
     io.out(ws.t({ en: `${outPath}: records ${saved.records.length}; depends on ${ctx.info.dependencies.join(', ')}`, ru: `${outPath}: записей ${saved.records.length}; зависит от ${ctx.info.dependencies.join(', ')}` }));
     return 0;
   }

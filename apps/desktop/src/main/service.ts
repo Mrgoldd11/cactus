@@ -2,7 +2,7 @@
  * File side of the main process without Electron: game lookup, mod list, reading everything
  * the window needs for its context, writing the mod. Confirmations and dialogs — in `index.ts`.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { VANILLA_FILES } from '@kenshi-editor/core';
 import {
@@ -29,7 +29,7 @@ import {
   readIfUnknown,
   readModSummary,
   readExtensionLayers,
-  safeSaveMod,
+  safeSaveProject,
   readModsCfgText,
   SCHEMA_FILES,
   translationFilePath,
@@ -235,43 +235,23 @@ export function modInstallPath(games: readonly GameInstallInfo[], path: string):
 }
 
 /**
- * Write the mod safely (`safeSaveMod`: temp file → check → copy of the previous version into the
- * data folder → replace), then the merge file and level files.
+ * Write the mod, merge decisions and level files as one package: stage and verify every file,
+ * back up the previous package, then replace them with rollback on failure.
  */
 export function writeMod(
   path: string,
   bytes: Uint8Array,
   mergeStore: string | undefined,
   world: readonly { path: string; bytes: Uint8Array }[],
-  backups: { dataDir: string; keep: number },
+  backups: { dataDir: string; keep: number; expectedModHash?: string },
 ): SafeSaveResult {
   for (const f of world) if (!isLevelFileName(f.path)) throw new Error(`bad level file name: ${f.path}`);
-  mkdirSync(dirname(path), { recursive: true });
-  const saved = safeSaveMod(path, bytes, backups);
-  if (mergeStore !== undefined) writeMergeStoreText(path, mergeStore);
-  if (world.length === 0) return saved;
-  const dir = join(dirname(path), 'leveldata');
-  mkdirSync(dir, { recursive: true });
-  for (const f of world) {
-    // Temp file first, then into place: the game never sees half a file.
-    const target = join(dir, f.path);
-    writeFileSync(`${target}.tmp`, f.bytes);
-    renameSync(`${target}.tmp`, target);
-  }
-  return saved;
+  return safeSaveProject({ path, bytes, ...(mergeStore !== undefined ? { mergeStore } : {}), world }, backups);
 }
 
 /** Level file name without folders: `zone.42.22.zone`, `leveldata.level`, `interiors.level`. */
 export function isLevelFileName(name: string): boolean {
   return /^(zone\.-?\d+\.-?\d+\.zone|leveldata\.level|interiors\.level)$/i.test(name);
-}
-
-/** Merge decisions file next to the mod (temp file first, then into place). */
-function writeMergeStoreText(modPath: string, text: string): void {
-  const p = mergeStorePath(modPath);
-  const tmp = `${p}.tmp`;
-  writeFileSync(tmp, text, 'utf8');
-  renameSync(tmp, p);
 }
 
 /** Merge source mod: only `.mod` / `.base`, read only; level data next to it (if any). */

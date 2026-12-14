@@ -2,10 +2,10 @@
  * Window root: language and settings, game lookup, start screen or open project.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { dataLocaleFor, LANGS, type GameInstallInfo, type Lang, type ModRef, type ProjectRequest, type RecoveryInfo, type Settings } from '../../shared/api.ts';
+import { dataLocaleFor, LANGS, type GameInstallInfo, type Lang, type ModRef, type ProjectRequest, type ProjectSnapshot, type RecoveryInfo, type Settings } from '../../shared/api.ts';
 import { errorText, LangContext, setErrorLang, STRINGS } from './i18n.ts';
 import { useDismiss } from './hooks.ts';
-import { openProject, openRecovered, prefetchVanilla, type Project } from './project.ts';
+import { openProject, openRecoveredProject, prefetchVanilla, type Project } from './project.ts';
 import { setLiveProject } from './live.ts';
 import { StartScreen } from './components/StartScreen.tsx';
 import { Editor } from './components/Editor.tsx';
@@ -78,14 +78,14 @@ export function App(): ReactNode {
     });
   };
 
-  /** Open a project; `recovered` — autosave bytes to restore the edits from. */
-  const load = (request: ProjectRequest, recovered?: Uint8Array): void => {
+  /** Open a project; `recovered` — full autosave snapshot to restore the edits from. */
+  const load = (request: ProjectRequest, recovered?: ProjectSnapshot): void => {
     setLoading(true);
     setError(undefined);
     const req: ProjectRequest = { ...request, ...(dataLocale !== undefined ? { dataLocale } : {}) };
     void (async () => {
       try {
-        const p = recovered ? await openRecovered(req, recovered) : await openProject(req);
+        const p = recovered ? await openRecoveredProject(req, recovered) : await openProject(req);
         setProject(p);
         p.bump();
       } catch (e) {
@@ -124,9 +124,9 @@ export function App(): ReactNode {
     void (async () => {
       try {
         if (choice === 'restore') {
-          const bytes = await window.kedit.readAutosave(r.ref);
-          if (bytes !== null) {
-            load(r.req, bytes);
+          const snapshot = await window.kedit.readAutosaveProject(r.ref);
+          if (snapshot !== null) {
+            load(r.req, snapshot);
             return;
           }
         } else if (choice === 'as-is') await window.kedit.keepAutosave(r.ref);
@@ -150,13 +150,24 @@ export function App(): ReactNode {
         project={project}
         onReplace={setProject}
         onClose={() => {
-          if (project.dirty) {
-            if (!window.confirm(lang.t.unsavedChanges)) return;
-            // Edits discarded: the autosave goes to backups instead of being lost.
-            void window.kedit.keepAutosave(project.ref).catch(() => undefined);
+          if (project.dirty && !window.confirm(lang.t.unsavedChanges)) return;
+          const finish = (): void => {
+            window.kedit.setDirty(false, 'Cactus');
+            setProject(undefined);
+          };
+          if (!project.dirty) {
+            finish();
+            return;
           }
-          window.kedit.setDirty(false, 'Cactus');
-          setProject(undefined);
+          // Keep the latest full project snapshot before discarding the open window.
+          void Promise.resolve(project.snapshot())
+            .then((snapshot) => window.kedit.autosaveProject(project.ref, snapshot))
+            .then((r) => {
+              if (!r.ok) throw new Error(r.error);
+            })
+            .then(() => window.kedit.keepAutosave(project.ref))
+            .catch(() => undefined)
+            .finally(finish);
         }}
         lang={settings.lang}
         onLang={setLang}

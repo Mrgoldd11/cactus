@@ -130,6 +130,19 @@ export interface ProjectBundle {
   mergeStore?: string;
 }
 
+export interface ProjectSnapshotWorld {
+  /** File name in `leveldata`, without folders. */
+  path: string;
+  bytes: Uint8Array;
+}
+
+/** Everything that is not yet on disk as one consistent mod project. */
+export interface ProjectSnapshot {
+  mod: Uint8Array;
+  mergeStore?: string;
+  world?: ProjectSnapshotWorld[];
+}
+
 export interface SaveRequest {
   path: string;
   bytes: Uint8Array;
@@ -139,7 +152,9 @@ export interface SaveRequest {
    * Mod level files (`zone.X.Y.zone`, `leveldata.level`, `interiors.level`): main writes them into
    * `leveldata` next to the mod — file name only, no folders.
    */
-  world?: { path: string; bytes: Uint8Array }[];
+  world?: ProjectSnapshotWorld[];
+  /** SHA-256 of the .mod as it was read from disk; detects an external edit before saving. */
+  expectedModHash?: string;
   /** Mod name and previous path — to remove this mod's autosaves after saving. */
   modName?: string;
   previousPath?: string;
@@ -163,7 +178,7 @@ export type ModOrderResult =
 
 export type SaveResult =
   | { ok: true; path: string; provenance?: ModProvenance; backupError?: string }
-  | { ok: false; cancelled: boolean; error?: string; workshop?: boolean };
+  | { ok: false; cancelled: boolean; error?: string; workshop?: boolean; stale?: boolean };
 
 /**
  * Interface languages: code, name in the language itself (for the dropdown), locale for dates
@@ -472,19 +487,27 @@ export interface KeditApi {
    * The window calls it only when there are unsaved edits.
    */
   autosave(ref: ModRef, bytes: Uint8Array): Promise<AutosaveResult>;
+  /** Autosave the whole unsaved project: .mod, merge decisions and level files. */
+  autosaveProject(ref: ModRef, snapshot: ProjectSnapshot): Promise<AutosaveResult>;
   /** Remove the autosave (no edits left, or they were discarded). */
   autosaveClear(ref: ModRef): Promise<void>;
   /** Whether there is an autosave newer than the mod (or no mod on disk): offer to restore. */
   findRecovery(ref: ModRef): Promise<RecoveryInfo | null>;
-  /** Autosave bytes for restoring. */
+  /** Autosave bytes for restoring (legacy .mod-only view). */
   readAutosave(ref: ModRef): Promise<Uint8Array | null>;
+  /** Full autosave snapshot for restoring records, merge decisions and world edits together. */
+  readAutosaveProject(ref: ModRef): Promise<ProjectSnapshot | null>;
   /** «Open as is»: the autosave goes to the mod backup list. */
   keepAutosave(ref: ModRef): Promise<void>;
   /** Mod autosave and backups, newest first. */
   listBackups(ref: ModRef): Promise<BackupItem[]>;
   readBackup(ref: ModRef, id: string): Promise<Uint8Array | null>;
+  /** Full backup snapshot, including level files when the backup was made by the desktop editor. */
+  readBackupProject(ref: ModRef, id: string): Promise<ProjectSnapshot | null>;
   /** Restore point: the current state goes to backups before restoring an old version. */
   addRestorePoint(ref: ModRef, bytes: Uint8Array): Promise<void>;
+  /** Restore point for the whole project. */
+  addRestorePointProject(ref: ModRef, snapshot: ProjectSnapshot): Promise<void>;
   /** «Save» dialog and writing a backup as a separate file (into the game — with confirmation, into the Workshop — never). */
   exportBackup(ref: ModRef, id: string): Promise<ExportBackupResult>;
   /** Ignored validation problems of the mod (`issueKey` values), kept in the editor's data folder. */
@@ -492,6 +515,10 @@ export interface KeditApi {
   writeIgnoreList(ref: ModRef, keys: string[]): Promise<void>;
   /** Whether there are unsaved changes (main asks when the window closes). */
   setDirty(dirty: boolean, title: string): void;
+  /** Main asks the open editor to flush its autosave before the unsaved-changes dialog. */
+  onBeforeClose(handler: () => Promise<void>): () => void;
+  /** Reply to the main process after the pre-close autosave finishes. */
+  beforeCloseDone(requestId: number): void;
   /** Handler of AI requests to the open project (one per window; a new one replaces the previous). */
   onLiveRequest(handler: (req: LiveRequestBody) => LiveReply): void;
   getLiveStatus(): Promise<LiveStatus>;
@@ -551,14 +578,20 @@ export const IPC = {
   getSettings: 'kedit:get-settings',
   setSettings: 'kedit:set-settings',
   setDirty: 'kedit:set-dirty',
+  beforeClose: 'kedit:before-close',
+  beforeCloseDone: 'kedit:before-close-done',
   autosave: 'kedit:autosave',
+  autosaveProject: 'kedit:autosave-project',
   autosaveClear: 'kedit:autosave-clear',
   findRecovery: 'kedit:find-recovery',
   readAutosave: 'kedit:read-autosave',
+  readAutosaveProject: 'kedit:read-autosave-project',
   keepAutosave: 'kedit:keep-autosave',
   listBackups: 'kedit:list-backups',
   readBackup: 'kedit:read-backup',
+  readBackupProject: 'kedit:read-backup-project',
   addRestorePoint: 'kedit:add-restore-point',
+  addRestorePointProject: 'kedit:add-restore-point-project',
   exportBackup: 'kedit:export-backup',
   readIgnoreList: 'kedit:read-ignore-list',
   writeIgnoreList: 'kedit:write-ignore-list',

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { decodeText } from '@kenshi-editor/core';
-import { defaultWorkshopDir, readDataFileSync, writeDataFileSync } from '@kenshi-editor/core/node';
+import { defaultWorkshopDir, listBackups, readBackupProject, readDataFileSync, writeDataFileSync } from '@kenshi-editor/core/node';
 import { main } from '../src/main.ts';
 import { CHAR, ITEM, dataFile, makeFixture, rec, type Fixture } from './fixture.ts';
 
@@ -304,12 +304,17 @@ describe('kedit: stage 2', () => {
     const first = await run('build', script, '--out', out, '--name', 'Ids.mod', '--', 'a', 'b');
     expect(first.code, first.err).toBe(0);
     expect(first.err).toContain('ids.json: добавлено 2 id');
+    const firstBytes = readFileSync(out);
     const table = JSON.parse(readFileSync(join(fx.game, 'ids.json'), 'utf8')) as { next: number; ids: Record<string, number> };
     expect(table).toEqual({ next: 102, ids: { a: 100, b: 101 } });
     const second = await run('build', script, '--out', out, '--name', 'Ids.mod', '--', 'b', 'c');
     expect(second.code, second.err).toBe(0);
     expect(second.err).toContain('больше не собираются');
     expect(readDataFileSync(out).records.map((r) => r.stringId)).toEqual(['101-Ids.mod', '102-Ids.mod']);
+    const ref = { path: out, modName: 'Ids.mod' };
+    const backups = listBackups(fx.io.env['KEDIT_USER_DATA']!, ref);
+    expect(backups).toHaveLength(1);
+    expect(readBackupProject(fx.io.env['KEDIT_USER_DATA']!, ref, backups[0]!.id)?.mod).toEqual(new Uint8Array(firstBytes));
   });
 });
 

@@ -169,6 +169,7 @@ export const esMain = {
   saved: 'Guardado',
   saveCancelled: 'Guardado cancelado',
   saveFailed: 'Error al guardar',
+  saveStale: 'El mod cambió en el disco mientras estaba abierto. Ábrelo de nuevo o usa «Guardar como…».',
   saveWorkshop:
     'Este archivo está en el Taller de Steam — nunca se modifica. Copia el mod para editarlo (botón de arriba) y guarda la copia.',
   workshopBanner: (id: string | undefined) =>

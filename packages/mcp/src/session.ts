@@ -2,19 +2,21 @@
  * Server state: game paths, vanilla layers (read once) and the open mod.
  * While no mod is open, commands work on vanilla (the context of a new empty mod).
  */
-import { basename, dirname, join, resolve } from 'node:path';
-import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { LiveClient } from './live-client.ts';
 import { readFileSync, statSync } from 'node:fs';
-import { base64ToBytes, type DataFile, MergeLedger, type MergeSource, type LevelDataInfo, ModContext, readDataFile, type GameSchema, type Layer, type LiveSnapshot, type LiveState, type PoFile, type ProposeResult, type TranslationIndex, type AiChangeset, type EditOp, WorldEdits, WorldIndex, writeDataFile } from '@kenshi-editor/core';
+import { base64ToBytes, type DataFile, MergeLedger, type MergeSource, type LevelDataInfo, ModContext, readDataFile, serializeMergeStore, type GameSchema, type Layer, type LiveSnapshot, type LiveState, type PoFile, type ProposeResult, type TranslationIndex, type AiChangeset, type EditOp, WorldEdits, WorldIndex, writeDataFile } from '@kenshi-editor/core';
 import {
+  cactusDataDir,
   detectLevelData,
   extensionsFor,
   type FoundExtension,
   gamedataPoPath,
   loadMergeLedger,
   readMergeSource,
-  saveMergeLedger,
+  mergeStorePath,
   hasGame,
   loadGamedataPo,
   isInGameFolders,
@@ -53,6 +55,8 @@ export interface OpenRequest {
 export interface OpenResult {
   ctx: ModContext;
   path?: string;
+  /** SHA-256 of the .mod as it was read from disk. */
+  diskHash?: string;
   missingDependencies: string[];
   dependencyPaths: string[];
   /** Schema extensions (FCS Extended files of the mod and of its dependencies) applied to the schema. */
@@ -67,6 +71,8 @@ function worldModFiles(cur: OpenResult | undefined): string[] {
 export class Session {
   readonly paths: GamePaths;
   readonly cwd: string;
+  /** Cactus user data folder for safe-save backups. */
+  readonly dataDir: string;
   /** Locale of translated names and texts (`ru_RU`); undefined — originals only. */
   readonly dataLocale: string | undefined;
   private vanillaCache?: Layer[];
@@ -85,9 +91,10 @@ export class Session {
   private readonly modFileCache = new Map<string, { stamp: string; file: DataFile }>();
 
   /** `dataLocale`: a locale code or `none`; default — KENSHI_DATA_LOCALE, then the game's settings.cfg. */
-  constructor(paths: GamePaths, cwd: string, dataLocale: string | undefined = process.env['KENSHI_DATA_LOCALE']) {
+  constructor(paths: GamePaths, cwd: string, dataLocale: string | undefined = process.env['KENSHI_DATA_LOCALE'], env: NodeJS.ProcessEnv = process.env) {
     this.paths = paths;
     this.cwd = cwd;
+    this.dataDir = cactusDataDir(env);
     this.dataLocale = resolveDataLocale(paths, dataLocale);
   }
 
@@ -147,7 +154,8 @@ export class Session {
       schema: true,
       ...(this.po() ? { po: this.po()!, ...(this.dataLocale !== undefined ? { dataLocale: this.dataLocale } : {}) } : { po: false }),
     });
-    return { ...loaded, ...(path !== undefined ? { path } : {}) };
+    const diskHash = path !== undefined && existsSync(path) ? createHash('sha256').update(readFileSync(path)).digest('hex') : undefined;
+    return { ...loaded, ...(path !== undefined ? { path } : {}), ...(diskHash !== undefined ? { diskHash } : {}) };
   }
 
   /**
@@ -257,7 +265,7 @@ export class Session {
   }
 
   /** Write the mod. Without a path — to where it was opened from. Into the game folder — only with `force`. */
-  save(path: string | undefined, force: boolean): { path: string; records: number; mergeStore?: string; world?: string[] } {
+  save(path: string | undefined, force: boolean): { path: string; records: number; mergeStore?: string; world?: string[]; backupError?: string } {
     if (this.live) throw new SessionError('Connected to the editor: the user saves in the window (Ctrl+S)');
     const cur = this.current;
     if (!cur) throw new SessionError('No mod is open: open_mod first');
@@ -271,35 +279,44 @@ export class Session {
     if (!force && isInGameFolders(this.paths, target)) {
       throw new SessionError(`${target} is in the game or Workshop folder; writing there needs force: true`);
     }
-    const file = saveModContext(cur.ctx, target);
-    const world = this.saveWorld(cur, target);
+    const sameTarget = cur.path !== undefined && resolve(cur.path) === resolve(target);
+    const world = this.worldFiles(cur, target, sameTarget);
+    const ledger = this.ledgerCache?.owner === cur ? this.ledgerCache.ledger : undefined;
+    const mergeStore = ledger?.hasChanges(cur.ctx) ? serializeMergeStore(ledger.store(cur.ctx)) : undefined;
+    let backupError: string | undefined;
+    const file = saveModContext(cur.ctx, target, {
+      dataDir: this.dataDir,
+      ...(mergeStore !== undefined ? { mergeStore } : {}),
+      ...(world.length ? { world } : {}),
+      ...(sameTarget && cur.diskHash !== undefined ? { expectedModHash: cur.diskHash } : {}),
+      onBackupError: (error) => {
+        backupError = error;
+      },
+    });
+    if (world.length > 0) this.editsCache!.edits.markSaved();
+    if (mergeStore !== undefined) ledger!.commit(cur.ctx);
+    if (sameTarget || cur.path === undefined) cur.diskHash = createHash('sha256').update(readFileSync(target)).digest('hex');
     cur.path ??= target;
-    // Merge: "merged" and "rejected" become permanent, the sidecar file goes next to the mod.
-    const mergeStore = this.ledgerCache?.owner === cur ? saveMergeLedger(cur.ctx, this.ledgerCache.ledger, target) : undefined;
-    return { path: target, records: file.records.length, ...(mergeStore !== undefined ? { mergeStore } : {}), ...(world.length ? { world } : {}) };
+    const mergePath = mergeStore !== undefined ? mergeStorePath(target) : undefined;
+    return {
+      path: target,
+      records: file.records.length,
+      ...(mergePath !== undefined ? { mergeStore: mergePath } : {}),
+      ...(world.length ? { world: world.map((f) => f.path) } : {}),
+      ...(backupError !== undefined ? { backupError } : {}),
+    };
   }
 
-  /**
-   * The mod level files — in `leveldata` next to the .mod: the changed ones; when writing elsewhere — all
-   * the mod files. Returns the written names.
-   */
-  private saveWorld(cur: OpenResult, target: string): string[] {
+  /** Level files to write in the same transaction as the mod. */
+  private worldFiles(cur: OpenResult, target: string, sameTarget: boolean): { path: string; bytes: Uint8Array }[] {
     const e = this.editsCache?.owner === cur ? this.editsCache.edits : undefined;
     if (!e) return [];
-    const paths = cur.path !== undefined && resolve(cur.path) === resolve(target) ? e.dirtyFiles() : e.modFiles();
-    const out: string[] = [];
-    const dir = join(dirname(target), 'leveldata');
-    for (const p of paths) {
-      const f = e.buildFile(p);
-      if (!f) continue;
-      mkdirSync(dir, { recursive: true });
-      // First into a temp file, then into place: the game will not see half a file.
-      const full = join(dir, p);
-      writeFileSync(`${full}.tmp`, writeDataFile(f));
-      renameSync(`${full}.tmp`, full);
-      out.push(p);
+    const paths = sameTarget ? e.dirtyFiles() : e.modFiles();
+    const out: { path: string; bytes: Uint8Array }[] = [];
+    for (const path of paths) {
+      const file = e.buildFile(path);
+      if (file) out.push({ path, bytes: writeDataFile(file) });
     }
-    e.markSaved();
     return out;
   }
 

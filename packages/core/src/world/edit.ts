@@ -510,6 +510,25 @@ export class WorldEdits {
     return out;
   }
 
+  /**
+   * Replace the mod layer with an autosave snapshot while keeping the files on disk as the
+   * originals. The restored state is dirty and can be saved as one consistent project.
+   */
+  restore(files: readonly WorldFile[]): void {
+    for (const wf of files) {
+      if (wf.layer !== this.modLayer) continue;
+      const k = wf.path.toLowerCase();
+      const f = this.mod.get(k) ?? { path: wf.path, original: undefined, records: new Map<string, GameRecord>(), lastId: 0 };
+      f.path = wf.path;
+      f.records = new Map(wf.file.records.map((r) => [r.stringId, r]));
+      f.lastId = wf.file.lastId;
+      this.mod.set(k, f);
+      this.touched.add(k);
+    }
+    this.savedAt = -1;
+    this.emit();
+  }
+
   /** After the files are written to disk: the mod's current files become the originals. */
   markSaved(): void {
     for (const k of this.touched) {
@@ -543,6 +562,14 @@ export class WorldEdits {
   /** All mod level files (original and created by edits). */
   modFiles(): string[] {
     return [...this.mod.values()].map((f) => f.path);
+  }
+
+  /** Layers touching this instance or its states, excluding edits to neighbouring buildings in the same holder. */
+  instanceLayers(path: string, holder: string, key: string, states: readonly string[]): string[] {
+    const touches = (r: GameRecord): boolean => (r.stringId === holder && r.instances.has(key)) || states.includes(r.stringId);
+    const layers = (this.lowerFiles.get(path.toLowerCase()) ?? []).filter((wf) => wf.file.records.some(touches)).map((wf) => wf.layer);
+    if (this.modRecords(path).some(touches)) layers.push(this.modLayer);
+    return layers;
   }
 
   /** Records of a mod level file (original and edits). */

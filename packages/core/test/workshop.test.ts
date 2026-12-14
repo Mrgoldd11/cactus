@@ -98,7 +98,7 @@ describe('upload file list', () => {
   });
 
   it('exclusion rule', () => {
-    const out = ['a.kedit-merge.json', 'a.kedit-origin.json', 'x.mod.bak', 'x.backup', 'x.old', 'x.orig', 'x.mod.bak-2', 'scene.blend1', 'f.tmp', 'f.mod.tmp-1234', '~$doc.docx', 'notes.txt~', '.~lock.x#', 'Thumbs.db', 'desktop.ini', '.DS_Store'];
+    const out = ['a.kedit-merge.json', 'a.kedit-origin.json', 'x.mod.bak', 'x.backup', 'x.old', 'x.orig', 'x.mod.bak-2', 'scene.blend1', 'f.tmp', 'f.mod.tmp-1234', '.kenshi-save-123', '~$doc.docx', 'notes.txt~', '.~lock.x#', 'Thumbs.db', 'desktop.ini', '.DS_Store'];
     for (const n of out) expect(excludeReason(n, false), n).toBeDefined();
     for (const n of ['.git', '.svn', '.hg', '__MACOSX']) expect(excludeReason(n, true), n).toBe('vcs');
     for (const n of ['My mod.mod', '_My mod.info', '_My mod.img', 'mesh.mesh', 'tex.dds', 'scene.blend', 'readme.txt', 'fcs.def']) expect(excludeReason(n, false), n).toBeUndefined();

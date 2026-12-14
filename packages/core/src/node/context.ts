@@ -11,7 +11,9 @@ import type { DataFile } from '../format/types.ts';
 import { ModContext, type Layer } from '../model/context.ts';
 import type { PoFile } from '../locale/po.ts';
 import type { GameSchema } from '../schema/game-schema.ts';
-import { assertReadable, writeFileAtomic } from './backup.ts';
+import { assertReadable, DEFAULT_BACKUP_COUNT, writeFileAtomic } from './backup.ts';
+import { safeSaveProject } from './project-save.ts';
+import type { ProjectSnapshotWorld } from './project-snapshot.ts';
 import { extensionsFor, type ExtensionChoice, type FoundExtension } from './extensions.ts';
 import { installedModFiles, VANILLA_FILES, vanillaFilePaths, type GamePaths } from './paths.ts';
 import { gamedataPoPath, loadGamedataPo, loadGameSchema } from './schema.ts';
@@ -189,14 +191,47 @@ export function loadModContext(options: LoadContextOptions): LoadedContext {
   return { ctx, missingDependencies: plan.missingDependencies, dependencyPaths, context: plan.context, extensions };
 }
 
+export interface SaveModContextOptions {
+  /** Cactus data folder for backups; when set, the complete project is saved with rollback. */
+  dataDir?: string;
+  /** Previous versions to keep (default 5). */
+  keep?: number;
+  /** Merge decisions to write next to the mod in the same transaction. */
+  mergeStore?: string;
+  /** Level files to write into `leveldata` in the same transaction. */
+  world?: readonly ProjectSnapshotWorld[];
+  /** SHA-256 of the .mod as it was read from disk. */
+  expectedModHash?: string;
+  /** A backup failure does not block saving, but the caller can report it. */
+  onBackupError?: (error: string) => void;
+}
+
 /**
- * Write the mod (changes only) to a file and mark the context as saved. The write is atomic
- * (temp file, read back and parsed, then renamed into place), so a crash or a full disk never
- * leaves half a mod on disk.
+ * Write the mod (changes only) to a file and mark the context as saved. With `dataDir` the whole
+ * project is staged, backed up and replaced with rollback; without it the legacy atomic write is used.
  */
-export function saveModContext(ctx: ModContext, path: string): DataFile {
+export function saveModContext(ctx: ModContext, path: string, options: SaveModContextOptions = {}): DataFile {
   const file = ctx.buildModFile();
-  writeFileAtomic(path, writeDataFile(file), { check: assertReadable });
+  const bytes = writeDataFile(file);
+  if (options.dataDir !== undefined) {
+    const saved = safeSaveProject(
+      {
+        path,
+        bytes,
+        ...(options.mergeStore !== undefined ? { mergeStore: options.mergeStore } : {}),
+        ...(options.world !== undefined ? { world: options.world } : {}),
+      },
+      {
+        dataDir: options.dataDir,
+        keep: options.keep ?? DEFAULT_BACKUP_COUNT,
+        ...(options.expectedModHash !== undefined ? { expectedModHash: options.expectedModHash } : {}),
+      },
+    );
+    if (saved.backupError !== undefined) options.onBackupError?.(saved.backupError);
+  } else {
+    if (options.mergeStore !== undefined || options.world !== undefined) throw new Error('project files require dataDir for safe saving');
+    writeFileAtomic(path, bytes, { check: assertReadable });
+  }
   ctx.markSaved();
   return file;
 }

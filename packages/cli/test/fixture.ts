@@ -104,7 +104,7 @@ export function makeFixture(): Fixture {
     err: (l: string) => errors.push(l),
     cwd: game,
     // The existing expectations are the Russian output; the English default is tested separately.
-    env: { KEDIT_LANG: 'ru' } as Record<string, string | undefined>,
+    env: { KEDIT_LANG: 'ru', KEDIT_USER_DATA: join(game, '.cactus-data') } as Record<string, string | undefined>,
   };
   return { game, modPath, io };
 }

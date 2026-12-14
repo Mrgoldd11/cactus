@@ -20,11 +20,15 @@ import {
   clearAutosave,
   DEFAULT_AUTOSAVE_MINUTES,
   DEFAULT_BACKUP_COUNT,
+  encodeProjectSnapshot,
   findRecovery,
   keepAutosaveAsBackup,
   listBackups,
   listGameDump,
   loadIgnoreList,
+  ProjectSaveError,
+  readBackupProject,
+  readProjectAutosave,
   saveIgnoreList,
   MAX_BACKUP_COUNT,
   readAutosave,
@@ -33,8 +37,10 @@ import {
   startLiveServer,
   writeAutosave,
   writeFileAtomic,
+  writeProjectAutosave,
   type LiveServer,
   type ModRef,
+  type ProjectSnapshot,
 } from '@kenshi-editor/core/node';
 import { initLog, log, watchWindow } from './log.ts';
 import { startGameLink, stopGameLink } from './game.ts';
@@ -225,7 +231,11 @@ async function saveMod(e: IpcMainInvokeEvent, request: SaveRequest): Promise<Sav
     if (r.response !== 0) return { ok: false, cancelled: true };
   }
   try {
-    const saved = writeMod(req.path, req.bytes, req.mergeStore, req.world ?? [], { dataDir, keep: settings.backupCount });
+    const saved = writeMod(req.path, req.bytes, req.mergeStore, req.world ?? [], {
+      dataDir,
+      keep: settings.backupCount,
+      ...(request.expectedModHash !== undefined && req.path === request.path ? { expectedModHash: request.expectedModHash } : {}),
+    });
     // Edits are saved into the mod itself — this mod's autosaves are no longer needed.
     const done: ModRef[] = [{ path: req.path, modName: basename(req.path) }];
     if (request.path !== req.path) done.push({ path: request.path, modName: basename(request.path) });
@@ -251,6 +261,9 @@ async function saveMod(e: IpcMainInvokeEvent, request: SaveRequest): Promise<Sav
     return { ok: true, path: req.path, ...(provenance ? { provenance } : {}), ...(saved.backupError !== undefined ? { backupError: saved.backupError } : {}) };
   } catch (err) {
     log('error', 'saveMod', req.path, err);
+    if (err instanceof ProjectSaveError && err.code === 'stale') {
+      return { ok: false, cancelled: false, stale: true, error: err.message };
+    }
     return { ok: false, cancelled: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
@@ -362,6 +375,11 @@ async function startLive(): Promise<void> {
 const dataDir = app.getPath('userData');
 /** The window's latest autosave (to set it aside in backups if the user discarded the edits). */
 const autosaveRefs = new Map<number, ModRef>();
+/** Pre-close autosave requests: window id → request id and fallback timer. */
+const closeWaits = new Map<number, { requestId: number; timer: ReturnType<typeof setTimeout> }>();
+/** Windows allowed to close after the user confirmed discarding changes. */
+const closeAllowed = new Set<number>();
+let closeRequestId = 0;
 
 /** Folders autosaves and backups must not be written to: the game and the Workshop. */
 function forbiddenDirs(): string[] {
@@ -376,6 +394,18 @@ function autosaveNow(e: IpcMainInvokeEvent, ref: ModRef, bytes: Uint8Array): Aut
     return { ok: true, savedAt: r.savedAt, size: r.size };
   } catch (err) {
     log('error', 'autosave', ref.path ?? ref.modName, err);
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+function autosaveProjectNow(e: IpcMainInvokeEvent, ref: ModRef, snapshot: ProjectSnapshot): AutosaveResult {
+  try {
+    const r = writeProjectAutosave(dataDir, ref, snapshot, { forbidden: forbiddenDirs() });
+    const win = windowOf(e);
+    if (win) autosaveRefs.set(win.id, ref);
+    return { ok: true, savedAt: r.savedAt, size: r.size };
+  } catch (err) {
+    log('error', 'autosaveProject', ref.path ?? ref.modName, err);
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
@@ -432,6 +462,7 @@ async function exportBackup(e: IpcMainInvokeEvent, ref: ModRef, id: string): Pro
 function registerIpc(): void {
   registerPublishIpc({ games, lang: () => settings.lang, dataDir });
   ipcMain.handle(IPC.autosave, autosaveNow);
+  ipcMain.handle(IPC.autosaveProject, autosaveProjectNow);
   ipcMain.handle(IPC.autosaveClear, (e, ref: ModRef) => {
     clearAutosave(dataDir, ref);
     const win = windowOf(e);
@@ -439,6 +470,7 @@ function registerIpc(): void {
   });
   ipcMain.handle(IPC.findRecovery, (_e, ref: ModRef) => recoveryOf(ref));
   ipcMain.handle(IPC.readAutosave, (_e, ref: ModRef) => readAutosave(dataDir, ref) ?? null);
+  ipcMain.handle(IPC.readAutosaveProject, (_e, ref: ModRef) => readProjectAutosave(dataDir, ref) ?? null);
   ipcMain.handle(IPC.keepAutosave, (e, ref: ModRef) => {
     keepAutosaveAsBackup(dataDir, ref, settings.backupCount);
     const win = windowOf(e);
@@ -446,6 +478,7 @@ function registerIpc(): void {
   });
   ipcMain.handle(IPC.listBackups, (_e, ref: ModRef): BackupItem[] => listBackups(dataDir, ref));
   ipcMain.handle(IPC.readBackup, (_e, ref: ModRef, id: string) => readBackup(dataDir, ref, id) ?? null);
+  ipcMain.handle(IPC.readBackupProject, (_e, ref: ModRef, id: string) => readBackupProject(dataDir, ref, id) ?? null);
   ipcMain.handle(IPC.readIgnoreList, (_e, ref: ModRef): string[] => loadIgnoreList(dataDir, ref).ignored);
   ipcMain.handle(IPC.writeIgnoreList, (_e, ref: ModRef, keys: unknown) => {
     const ignored = Array.isArray(keys) ? keys.filter((k): k is string => typeof k === 'string') : [];
@@ -454,7 +487,17 @@ function registerIpc(): void {
   ipcMain.handle(IPC.addRestorePoint, (_e, ref: ModRef, bytes: Uint8Array) => {
     addBackup(dataDir, ref, bytes, 'restore-point', settings.backupCount);
   });
+  ipcMain.handle(IPC.addRestorePointProject, (_e, ref: ModRef, snapshot: ProjectSnapshot) => {
+    addBackup(dataDir, ref, encodeProjectSnapshot(snapshot), 'restore-point', settings.backupCount);
+  });
   ipcMain.handle(IPC.exportBackup, exportBackup);
+  ipcMain.on(IPC.beforeCloseDone, (e, requestId: number) => {
+    const win = BrowserWindow.fromWebContents(e.sender);
+    if (!win) return;
+    const wait = closeWaits.get(win.id);
+    if (!wait || wait.requestId !== requestId) return;
+    finishClose(win);
+  });
   ipcMain.on(IPC.liveResponse, (_e, msg: { rid: number; reply: LiveReply }) => {
     const w = liveWaits.get(msg.rid);
     if (!w) return;
@@ -562,6 +605,43 @@ function windowTitle(title = '', dirty = false): string {
   return `${dirty ? '● ' : ''}${title} — ${base}`;
 }
 
+/** Called after the renderer flushed its autosave (or after the fallback timeout). */
+function finishClose(win: BrowserWindow): void {
+  const wait = closeWaits.get(win.id);
+  if (wait) clearTimeout(wait.timer);
+  closeWaits.delete(win.id);
+  if (win.isDestroyed()) return;
+  const title = dirtyWindows.get(win.id);
+  if (title === undefined) {
+    closeAllowed.add(win.id);
+    win.close();
+    return;
+  }
+  const lg = settings.lang;
+  const choice = dialog.showMessageBoxSync(win, {
+    type: 'question',
+    title: 'Cactus',
+    buttons: pick(lg, { en: ['Close without saving', 'Cancel'], ru: ['Закрыть без сохранения', 'Отмена'], zh: ['不保存并关闭', '取消'], es: ['Cerrar sin guardar', 'Cancelar'] }),
+    defaultId: 1,
+    cancelId: 1,
+    message: pick(lg, { en: `“${title}” has unsaved changes.`, ru: `В «${title}» есть несохранённые изменения.`, zh: `“${title}”有未保存的更改。`, es: `«${title}» tiene cambios sin guardar.` }),
+  });
+  if (choice !== 0) return;
+  dirtyWindows.delete(win.id);
+  // The full project autosave is kept as a restore point instead of being lost.
+  const ref = autosaveRefs.get(win.id);
+  autosaveRefs.delete(win.id);
+  if (ref) {
+    try {
+      keepAutosaveAsBackup(dataDir, ref, settings.backupCount);
+    } catch (err) {
+      log('error', 'keepAutosave', ref.path ?? ref.modName, err);
+    }
+  }
+  closeAllowed.add(win.id);
+  win.close();
+}
+
 function createWindow(): void {
   const win = new BrowserWindow({
     width: 1400,
@@ -587,31 +667,28 @@ function createWindow(): void {
     win.show();
   });
   win.on('close', (e) => {
+    if (closeAllowed.has(win.id)) {
+      closeAllowed.delete(win.id);
+      return;
+    }
     const title = dirtyWindows.get(win.id);
     if (title === undefined) return;
-    const lg = settings.lang;
-    const choice = dialog.showMessageBoxSync(win, {
-      type: 'question',
-      title: 'Cactus',
-      buttons: pick(lg, { en: ['Close without saving', 'Cancel'], ru: ['Закрыть без сохранения', 'Отмена'], zh: ['不保存并关闭', '取消'], es: ['Cerrar sin guardar', 'Cancelar'] }),
-      defaultId: 1,
-      cancelId: 1,
-      message: pick(lg, { en: `“${title}” has unsaved changes.`, ru: `В «${title}» есть несохранённые изменения.`, zh: `“${title}”有未保存的更改。`, es: `«${title}» tiene cambios sin guardar.` }),
-    });
-    if (choice !== 0) e.preventDefault();
-    else {
-      dirtyWindows.delete(win.id);
-      // Edits discarded: the autosave is not deleted but set aside in backups (no reminder on open).
-      const ref = autosaveRefs.get(win.id);
-      autosaveRefs.delete(win.id);
-      if (ref) {
-        try {
-          keepAutosaveAsBackup(dataDir, ref, settings.backupCount);
-        } catch (err) {
-          log('error', 'keepAutosave', ref.path ?? ref.modName, err);
-        }
-      }
-    }
+    e.preventDefault();
+    if (closeWaits.has(win.id)) return;
+    const requestId = ++closeRequestId;
+    const timer = setTimeout(() => {
+      finishClose(win);
+    }, 5000);
+    closeWaits.set(win.id, { requestId, timer });
+    win.webContents.send(IPC.beforeClose, requestId);
+  });
+  win.on('closed', () => {
+    closeAllowed.delete(win.id);
+    const wait = closeWaits.get(win.id);
+    if (wait) clearTimeout(wait.timer);
+    closeWaits.delete(win.id);
+    autosaveRefs.delete(win.id);
+    dirtyWindows.delete(win.id);
   });
   // A file dropped outside a drop zone would make Chromium open it in place of the editor
   // (unsaved edits lost). The app never navigates by itself, so other pages are refused.

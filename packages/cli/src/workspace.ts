@@ -4,6 +4,7 @@
 import { basename } from 'node:path';
 import { ModContext, UiTextError, uiText, type Layer, type UiText } from '@kenshi-editor/core';
 import {
+  cactusDataDir,
   defaultWorkshopDir,
   hasGame,
   loadModContext,
@@ -66,11 +67,14 @@ export class Workspace {
   readonly dataLocale: string | undefined;
   /** Interface language of the output. */
   readonly lang: string;
+  /** Cactus user data folder for safe-save backups. */
+  readonly dataDir: string;
   private vanillaCache?: Layer[];
 
   constructor(options: WorkspaceOptions) {
     this.cwd = options.cwd;
     this.lang = options.lang ?? 'en';
+    this.dataDir = cactusDataDir(options.env);
     const found = resolveGamePaths(options.cwd, options.env);
     this.paths = options.game ? { kenshi: options.game, workshop: defaultWorkshopDir(options.game) } : found;
     this.dataLocale = resolveDataLocale(this.paths, options.dataLocale ?? options.env['KENSHI_DATA_LOCALE']);
@@ -79,6 +83,10 @@ export class Workspace {
   /** A text in the output language (English when it has no entry for it). */
   t(text: UiText): string {
     return uiText(text, this.lang);
+  }
+
+  backupWarning(error: string): string {
+    return this.t({ en: `warning: saved, but the previous version was not copied to backups: ${error}`, ru: `предупреждение: сохранено, но прежняя версия не попала в резервные копии: ${error}` });
   }
 
   get hasGame(): boolean {

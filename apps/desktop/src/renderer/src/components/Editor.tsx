@@ -81,40 +81,60 @@ export function Editor({ project, onReplace, onClose, lang, onLang, settings, on
     });
   }, []);
 
-  // Autosave: on a timer, only if there are unsaved edits and they changed since last time.
+  // Autosave the whole project on a timer and once more before the window closes.
   const autosavedVersion = useRef(-1);
   const autosaveWritten = useRef(false);
+  const autosaveTask = useRef<Promise<void> | undefined>(undefined);
   const autosaveMinutes = settings.autosaveMinutes;
+  const flushAutosave = useCallback(
+    async (force = false): Promise<void> => {
+      while (autosaveTask.current) await autosaveTask.current;
+      if (!project.dirty) {
+        if (autosaveWritten.current) {
+          autosaveWritten.current = false;
+          await window.kedit.autosaveClear(project.ref);
+        }
+        return;
+      }
+      if (!force && project.version === autosavedVersion.current) return;
+      const version = project.version;
+      const task = (async (): Promise<void> => {
+        try {
+          const snapshot = project.snapshot();
+          const r = await window.kedit.autosaveProject(project.ref, snapshot);
+          if (r.ok) {
+            autosavedVersion.current = version;
+            autosaveWritten.current = true;
+            const time = formatClock(r.savedAt, lang);
+            setStatus({ text: (s) => s.autosavedAt(time), kind: 'info' });
+          } else {
+            setStatus({ text: (s) => s.autosaveFailed(r.error), kind: 'error' });
+          }
+        } catch (e) {
+          setStatus({ text: (s) => s.autosaveFailed(errorText(e)), kind: 'error' });
+        }
+      })();
+      autosaveTask.current = task;
+      try {
+        await task;
+      } finally {
+        if (autosaveTask.current === task) autosaveTask.current = undefined;
+      }
+    },
+    [project, lang],
+  );
+
   useEffect(() => {
     autosavedVersion.current = -1;
     autosaveWritten.current = false;
     if (!(autosaveMinutes > 0)) return;
-    const id = setInterval(() => {
-      if (!project.dirty) {
-        // Edits were undone back to the saved state: the autosave is no longer needed.
-        if (autosaveWritten.current) {
-          autosaveWritten.current = false;
-          void window.kedit.autosaveClear(project.ref);
-        }
-        return;
-      }
-      if (project.version === autosavedVersion.current) return;
-      const version = project.version;
-      void window.kedit.autosave(project.ref, project.currentBytes()).then((r) => {
-        if (r.ok) {
-          autosavedVersion.current = version;
-          autosaveWritten.current = true;
-          const time = formatClock(r.savedAt, lang);
-          setStatus({ text: (s) => s.autosavedAt(time), kind: 'info' });
-        } else {
-          setStatus({ text: (s) => s.autosaveFailed(r.error), kind: 'error' });
-        }
-      });
-    }, autosaveMinutes * 60_000);
+    const id = setInterval(() => void flushAutosave(), autosaveMinutes * 60_000);
     return () => {
       clearInterval(id);
     };
-  }, [project, autosaveMinutes, lang]);
+  }, [flushAutosave, autosaveMinutes]);
+
+  useEffect(() => window.kedit.onBeforeClose(() => flushAutosave(true)), [flushAutosave]);
 
   const go = useCallback(
     (sid: string) => {
@@ -221,6 +241,7 @@ export function Editor({ project, onReplace, onClose, lang, onLang, settings, on
       else setStatus({ text: (s) => `${s.saved}: ${r.path}`, kind: 'info' });
     } else if (r.cancelled) setStatus({ text: (s) => s.saveCancelled, kind: 'info' });
     else if (r.workshop === true) setStatus({ text: (s) => s.saveWorkshop, kind: 'error' });
+    else if (r.stale === true) setStatus({ text: (s) => s.saveStale, kind: 'error' });
     else setStatus({ text: (s) => `${s.saveFailed}: ${r.error ?? ''}`, kind: 'error' });
   };
   saveRef.current = save;
@@ -230,9 +251,9 @@ export function Editor({ project, onReplace, onClose, lang, onLang, settings, on
     if (r.ok) setStatus({ text: (s) => `${s.copiedForEditing}: ${r.path}`, kind: 'info' });
     else if (!r.cancelled) setStatus({ text: (s) => `${s.copyFailed}: ${r.error ?? ''}`, kind: 'error' });
   };
-  const restoreBackup = (bytes: Uint8Array, time: number): void => {
+  const restoreBackup = (snapshot: Parameters<typeof restoreProject>[1], time: number): void => {
     setModal(undefined);
-    restoreProject(project, bytes).then(
+    restoreProject(project, snapshot).then(
       (p) => {
         onReplace(p);
         p.bump();

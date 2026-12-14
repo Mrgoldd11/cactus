@@ -161,6 +161,7 @@ export const zh1 = {
   saved: '已保存',
   saveCancelled: '已取消保存',
   saveFailed: '保存失败',
+  saveStale: 'Mod 在打开期间已被其他程序修改。请重新打开，或使用“另存为”。',
   saveWorkshop: '此文件位于 Steam 创意工坊中——永远不会被修改。请使用上方按钮复制一份来编辑，并保存这份副本。',
   workshopBanner: (id: string | undefined) =>
     `创意工坊 Mod${id !== undefined ? ` #${id}` : ''}：原文件为只读（Steam 更新时会覆盖它）。如需修改，请编辑游戏 mods 文件夹中的副本。`,

@@ -24,7 +24,7 @@ export function excludeReason(name: string, isDir: boolean): ExcludeReason | und
   // Cactus companion files: merge decisions, copy origin and any future `.kedit-*` file.
   if (n.includes('.kedit-')) return 'cactus';
   if (/\.(bak|backup|old|orig)$/.test(n) || /\.bak-[\w-]+$/.test(n) || /\.blend\d+$/.test(n)) return 'backup';
-  if (/\.tmp$/.test(n) || /\.tmp-\d+$/.test(n) || n.startsWith('~$') || n.endsWith('~') || n.startsWith('.~lock.')) return 'temp';
+  if (/\.tmp$/.test(n) || /\.tmp-\d+$/.test(n) || n.startsWith('.kenshi-save-') || n.startsWith('~$') || n.endsWith('~') || n.startsWith('.~lock.')) return 'temp';
   if (n === 'thumbs.db' || n === 'desktop.ini' || n === '.ds_store') return 'system';
   return undefined;
 }

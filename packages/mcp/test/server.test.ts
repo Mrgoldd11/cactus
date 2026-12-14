@@ -1,13 +1,13 @@
 /**
  * MCP server via the SDK client in memory, on the synthetic "game folder" from the CLI tests.
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { decodeText, itemTypeId } from '@kenshi-editor/core';
-import { defaultWorkshopDir, readDataFileSync, writeDataFileSync } from '@kenshi-editor/core/node';
+import { defaultWorkshopDir, listBackups, readBackupProject, readDataFileSync, writeDataFileSync } from '@kenshi-editor/core/node';
 import { createServer, Session } from '../src/index.ts';
 import { CHAR, dataFile, makeFixture, rec, type Fixture } from '../../cli/test/fixture.ts';
 
@@ -18,7 +18,7 @@ let client: Client;
 
 beforeEach(async () => {
   fx = makeFixture();
-  const session = new Session({ kenshi: fx.game, workshop: defaultWorkshopDir(fx.game) }, fx.game);
+  const session = new Session({ kenshi: fx.game, workshop: defaultWorkshopDir(fx.game) }, fx.game, undefined, { ...process.env, KEDIT_USER_DATA: join(fx.game, '.cactus-data') });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await createServer(session).connect(a);
   client = new Client({ name: 'test', version: '0' });
@@ -190,12 +190,28 @@ describe('kenshi-mcp: editing and saving', () => {
     expect(refused.isError).toBe(true);
     expect(refused.text).toContain('force: true');
     const out = join(fx.game, '..', `mcp-out-${Date.now()}.mod`);
+    const previous = readFileSync(fx.modPath);
+    writeFileSync(out, previous);
     const saved = await call('save', { path: out });
     expect(saved.isError, saved.text).toBe(false);
     expect(saved.text).toContain('records 3 (changed 1, new 2)');
+    const ref = { path: out, modName: 'mcp-out.mod' };
+    const backups = listBackups(join(fx.game, '.cactus-data'), ref);
+    expect(backups).toHaveLength(1);
+    expect(readBackupProject(join(fx.game, '.cactus-data'), ref, backups[0]!.id)?.mod).toEqual(new Uint8Array(previous));
     const f = readDataFileSync(out);
     expect(f.records.map((r) => decodeText(r.name))).toEqual(['Bandit', 'Magic hat', 'Pick']);
     expect((await call('history')).text).toContain('everything is saved');
+  });
+
+  it('does not overwrite a mod changed on disk after open_mod', async () => {
+    await call('open_mod', { mod: 'My' });
+    await call('edit', { ops: [{ op: 'set', id: 'A', field: 'money', value: 100 }] });
+    writeDataFileSync(fx.modPath, dataFile([rec(CHAR, 'A', 'Bandit', (r) => r.ints.set('money', 77))]));
+    const saved = await call('save', { force: true });
+    expect(saved.isError).toBe(true);
+    expect(saved.text).toContain('changed on disk');
+    expect(readDataFileSync(fx.modPath).records[0]!.ints.get('money')).toBe(77);
   });
 
   it('fix and cleanup: preview changes nothing, apply — one edit, undo', async () => {
